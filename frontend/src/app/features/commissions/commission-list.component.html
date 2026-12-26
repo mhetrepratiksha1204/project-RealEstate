@@ -1,0 +1,15 @@
+<ep-page-header heading="Commissions" description="Earned when a booking is confirmed, at the agent's rate. Rentals count twelve months of rent."></ep-page-header>
+<section class="stats stats-two" *ngIf="meta.totals as t" aria-label="Commission totals"><div class="stat"><span><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>To be paid</span><strong>{{ t['PENDING'] | money }}</strong></div><div class="stat"><span><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Paid</span><strong>{{ t['PAID'] | money }}</strong></div></section>
+<section class="panel panel-table">
+  <div class="filters"><select class="custom-select" aria-label="Status" [value]="filters['status'] ?? ''" (change)="pick('status', $event)"><option value="">Any status</option><option value="PENDING">Pending</option><option value="PAID">Paid</option></select></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-percent" emptyTitle="No commissions" emptyText="They appear when an agent's booking is confirmed." (retry)="reload()">
+    <table class="ep-table"><thead><tr><th>Booking</th><th *ngIf="canPay">Agent</th><th class="num">Value</th><th class="num">Rate</th><th class="num">Commission</th><th>Status</th><th *ngIf="canPay"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let c of items">
+        <td data-label="Booking"><div class="cell-main"><strong>{{ c.property.title }}</strong><span>{{ c.booking.reference }} · {{ c.createdAt | date: 'd MMM y' }}</span></div></td>
+        <td data-label="Agent" *ngIf="canPay">{{ c.agent?.name }}</td><td data-label="Value" class="num">{{ c.baseAmount | money }}</td><td data-label="Rate" class="num">{{ c.rate }}%</td><td data-label="Commission" class="num"><strong>₹{{ c.amount | number }}</strong></td>
+        <td data-label="Status"><ep-status [value]="c.status"></ep-status></td>
+        <td class="actions" *ngIf="canPay"><button type="button" class="btn btn-sm btn-outline-primary" *ngIf="c.status === 'PENDING'" (click)="pay(c)">Mark paid</button></td>
+      </tr></tbody></table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

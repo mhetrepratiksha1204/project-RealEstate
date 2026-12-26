@@ -1,0 +1,29 @@
+<ep-modal [heading]="user ? 'Edit ' + user.name : 'Add account'" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-row">
+      <div class="form-group col-sm-6"><label for="u-name">Full name</label><input id="u-name" class="form-control" formControlName="name" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid"><ep-field-error [control]="form.controls.name" label="Name"></ep-field-error></div>
+      <div class="form-group col-sm-6"><label for="u-phone">Phone</label><input id="u-phone" type="tel" class="form-control" formControlName="phone" [class.is-invalid]="form.controls.phone.touched && form.controls.phone.invalid"><ep-field-error [control]="form.controls.phone" label="Phone number"></ep-field-error></div>
+    </div>
+    <div class="form-group"><label for="u-email">Email</label><input id="u-email" type="email" class="form-control" formControlName="email" [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"><ep-field-error [control]="form.controls.email" label="Email"></ep-field-error></div>
+    <div class="form-row" *ngIf="!user">
+      <div class="form-group col-sm-6" *ngIf="!role"><label for="u-role">Role</label><select id="u-role" class="custom-select" formControlName="role"><option value="AGENT">Agent</option><option value="SELLER">Seller</option><option value="BUYER">Buyer</option><option value="ADMIN">Admin</option></select></div>
+      <div class="form-group col-sm-6"><label for="u-pass">Temporary password</label><input id="u-pass" type="password" class="form-control" formControlName="password" autocomplete="new-password" [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"><ep-field-error [control]="form.controls.password" label="Password"></ep-field-error></div>
+    </div>
+    <ng-container formGroupName="profile" [ngSwitch]="selectedRole">
+      <ng-container *ngSwitchCase="'AGENT'">
+        <div class="form-row">
+          <div class="form-group col-sm-6"><label for="u-lic">License number</label><input id="u-lic" class="form-control" formControlName="licenseNo"></div>
+          <div class="form-group col-sm-6"><label for="u-city">City</label><input id="u-city" class="form-control" formControlName="city"></div>
+          <div class="form-group col-6"><label for="u-exp">Experience (years)</label><input id="u-exp" type="number" class="form-control" formControlName="experienceYears"><ep-field-error [control]="form.controls.profile.controls.experienceYears" label="Experience"></ep-field-error></div>
+          <div class="form-group col-6"><label for="u-com">Commission (%)</label><input id="u-com" type="number" step="0.1" class="form-control" formControlName="commissionRate"><ep-field-error [control]="form.controls.profile.controls.commissionRate" label="Commission"></ep-field-error></div>
+        </div>
+      </ng-container>
+      <div class="form-row" *ngSwitchCase="'SELLER'">
+        <div class="form-group col-sm-6"><label for="u-comp">Company</label><input id="u-comp" class="form-control" formControlName="companyName"></div>
+        <div class="form-group col-sm-6"><label for="u-addr">Address</label><input id="u-addr" class="form-control" formControlName="address"></div>
+      </div>
+      <div class="form-group" *ngSwitchCase="'BUYER'"><label for="u-pref">Preferred city</label><input id="u-pref" class="form-control" formControlName="preferredCity"></div>
+    </ng-container>
+    <footer class="form-actions"><button type="button" class="btn btn-light" (click)="closed.emit()">Cancel</button><button class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : user ? 'Save changes' : 'Create account' }}</button></footer>
+  </form>
+</ep-modal>

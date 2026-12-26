@@ -1,0 +1,28 @@
+<ep-page-header [heading]="title" description="Track approval, availability and interest for each listing.">
+  <a *ngIf="canAdd" [routerLink]="auth.home + '/properties/new'" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add property</a>
+</ep-page-header>
+<section class="panel panel-table">
+  <div class="filters">
+    <input type="search" class="form-control" placeholder="Search title, city or locality" aria-label="Search properties" [value]="filters['q'] ?? ''" (input)="search($event)">
+    <select class="custom-select" aria-label="Approval" [value]="filters['approvalStatus'] ?? ''" (change)="pick('approvalStatus', $event)"><option value="">Any approval</option><option value="DRAFT">Draft</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select>
+    <select class="custom-select" aria-label="Availability" [value]="filters['availability'] ?? ''" (change)="pick('availability', $event)"><option value="">Any availability</option><option value="AVAILABLE">Available</option><option value="RESERVED">Reserved</option><option value="SOLD">Sold</option><option value="RENTED">Rented</option></select>
+    <select class="custom-select" aria-label="Listing type" [value]="filters['listingType'] ?? ''" (change)="pick('listingType', $event)"><option value="">Sale and rent</option><option value="SALE">Sale</option><option value="RENT">Rent</option></select>
+  </div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-building" emptyTitle="No properties found" emptyText="Listings that match your filters appear here." (retry)="reload()">
+    <table class="ep-table">
+      <thead><tr><th>Property</th><th class="num">Price</th><th>Approval</th><th>Availability</th><th>{{ auth.role === 'SELLER' ? 'Agent' : 'Owner' }}</th><th class="num">Views</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let item of items">
+          <td data-label="Property"><div class="cell-media"><img [src]="item.images | photo" alt="" loading="lazy"><div class="cell-main"><a [routerLink]="auth.home + '/properties/' + item.id">{{ item.title }}</a><span>{{ item.category.name }} · {{ item.address | place }}</span></div></div></td>
+          <td data-label="Price" class="num">{{ item.price | money: item.listingType }}</td>
+          <td data-label="Approval"><ep-status [value]="item.approvalStatus"></ep-status></td>
+          <td data-label="Availability"><ep-status *ngIf="item.approvalStatus === 'APPROVED'; else notLive" [value]="item.availability"></ep-status><ng-template #notLive>Not live</ng-template></td>
+          <td [attr.data-label]="auth.role === 'SELLER' ? 'Agent' : 'Owner'">{{ (auth.role === 'SELLER' ? item.agent?.name : item.owner?.name) || 'Not assigned' }}</td>
+          <td data-label="Views" class="num">{{ item.views | number }}</td>
+          <td class="actions"><a class="btn btn-sm btn-light" [routerLink]="auth.home + '/properties/' + item.id">{{ item.approvalStatus === 'PENDING' && auth.can('properties:review') ? 'Review' : 'Open' }}</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

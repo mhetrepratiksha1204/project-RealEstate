@@ -1,0 +1,21 @@
+<ep-page-header heading="Compare" description="Up to four properties, side by side."></ep-page-header>
+<ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-code-compare" emptyTitle="Nothing to compare yet" emptyText="Tick Compare on two or more properties while browsing." (retry)="reload()">
+  <a empty-action routerLink="/buyer/marketplace" class="btn btn-primary">Browse properties</a>
+  <section class="panel panel-table"><div class="table-responsive">
+    <table class="compare">
+      <thead><tr><td></td><th scope="col" *ngFor="let p of items"><img [src]="p.images | photo" alt=""><a [routerLink]="['/buyer/marketplace', p.id]">{{ p.title }}</a><button type="button" class="btn btn-sm btn-light" [attr.aria-label]="'Remove ' + p.title" (click)="remove(p.id)">Remove</button></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td *ngFor="let p of items"><strong>{{ p.price | money: p.listingType }}</strong></td></tr>
+        <tr><th scope="row">Price per sq ft</th><td *ngFor="let p of items">{{ p.price / p.areaSqft | money }}</td></tr>
+        <tr><th scope="row">Status</th><td *ngFor="let p of items"><ep-status [value]="p.availability"></ep-status></td></tr>
+        <tr><th scope="row">Location</th><td *ngFor="let p of items">{{ p.address | place }}</td></tr>
+        <tr><th scope="row">Type</th><td *ngFor="let p of items">{{ p.category.name }}</td></tr>
+        <tr><th scope="row">Area</th><td *ngFor="let p of items">{{ p.areaSqft | number }} sq ft</td></tr>
+        <tr><th scope="row">Bedrooms</th><td *ngFor="let p of items">{{ p.category.isResidential ? p.bedrooms : '—' }}</td></tr>
+        <tr><th scope="row">Bathrooms</th><td *ngFor="let p of items">{{ p.category.isResidential ? p.bathrooms : '—' }}</td></tr>
+        <tr><th scope="row">Furnishing</th><td *ngFor="let p of items">{{ p.furnishing | label }}</td></tr>
+        <tr *ngFor="let a of amenities"><th scope="row">{{ a }}</th><td *ngFor="let p of items"><i *ngIf="p.amenities.includes(a); else no" class="fa-solid fa-check text-success" role="img" aria-label="Yes"></i><ng-template #no><span aria-label="No">—</span></ng-template></td></tr>
+      </tbody>
+    </table>
+  </div></section>
+</ep-state>

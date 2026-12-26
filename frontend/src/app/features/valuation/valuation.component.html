@@ -1,0 +1,19 @@
+<ep-page-header heading="Property valuation" description="Estimate an asking price from approved listings on EstatePro."></ep-page-header>
+<div class="row">
+  <div class="col-lg-4 mb-4"><form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="choice-row"><legend class="sr-only">Listing type</legend><label [class.selected]="form.controls.listingType.value === 'SALE'"><input type="radio" formControlName="listingType" value="SALE">Sale</label><label [class.selected]="form.controls.listingType.value === 'RENT'"><input type="radio" formControlName="listingType" value="RENT">Rent</label></fieldset>
+    <div class="form-group"><label for="y-cat">Property type</label><select id="y-cat" class="custom-select" formControlName="category" [class.is-invalid]="form.controls.category.touched && form.controls.category.invalid"><option value="" disabled>Choose one</option><option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option></select><ep-field-error [control]="form.controls.category" label="Property type"></ep-field-error></div>
+    <div class="form-group"><label for="y-city">City</label><input id="y-city" class="form-control" formControlName="city" [class.is-invalid]="form.controls.city.touched && form.controls.city.invalid"><ep-field-error [control]="form.controls.city" label="City"></ep-field-error></div>
+    <div class="form-group"><label for="y-area">Area (sq ft)</label><input id="y-area" type="number" class="form-control" formControlName="areaSqft" [class.is-invalid]="form.controls.areaSqft.touched && form.controls.areaSqft.invalid"><ep-field-error [control]="form.controls.areaSqft" label="Area"></ep-field-error></div>
+    <div class="form-group" *ngIf="isResidential"><label for="y-bed">Bedrooms <span class="optional">optional</span></label><input id="y-bed" type="number" class="form-control" formControlName="bedrooms"><ep-field-error [control]="form.controls.bedrooms" label="Bedrooms"></ep-field-error></div>
+    <button class="btn btn-primary btn-block" [disabled]="working">{{ working ? 'Working it out…' : 'Estimate price' }}</button>
+  </form></div>
+  <div class="col-lg-8 mb-4" aria-live="polite">
+    <section class="panel state" *ngIf="!result"><i class="fa-solid fa-calculator" aria-hidden="true"></i><h2>Your estimate appears here</h2><p>We compare price per square foot with similar listings.</p></section>
+    <section class="panel state" *ngIf="result?.basis === 'NOT_ENOUGH_DATA'"><i class="fa-solid fa-scale-unbalanced" aria-hidden="true"></i><h2>Too few similar listings</h2><p>An estimate needs at least three approved listings of this type. Try another property type.</p></section>
+    <ng-container *ngIf="result && result.basis !== 'NOT_ENOUGH_DATA'">
+      <section class="panel mb-4 valuation"><small>Estimated {{ listingType === 'RENT' ? 'monthly rent' : 'price' }}</small><strong>{{ result.estimate | money }}</strong><p>Most similar listings fall between <b>{{ result.low | money }}</b> and <b>{{ result.high | money }}</b>.</p><p class="text-muted mb-0">Based on {{ basis }}, at a median of ₹{{ result.ratePerSqft | number: (listingType === 'RENT' ? '1.0-1' : '1.0-0') }} per sq ft. These are asking prices, not a formal appraisal.</p></section>
+      <section class="panel"><h2>Closest in size</h2><ul class="rows"><li *ngFor="let p of result.comparables"><img class="thumb" [src]="p.images | photo" alt=""><div><strong>{{ p.title }}</strong><span>{{ p.address | place }} · {{ p.areaSqft | number }} sq ft</span></div><div class="amount"><strong>{{ p.price | money }}</strong><span>₹{{ p.price / p.areaSqft | number: '1.0-0' }} per sq ft</span></div></li></ul></section>
+    </ng-container>
+  </div>
+</div>

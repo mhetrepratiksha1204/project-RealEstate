@@ -1,0 +1,50 @@
+<ep-page-header [heading]="id ? 'Edit property' : 'Add property'" [description]="id ? '' : 'Save the details as a draft, then add photos and submit for approval.'"></ep-page-header>
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <div class="alert alert-warning" *ngIf="property?.approvalStatus === 'APPROVED' && auth.role !== 'ADMIN'">This listing is live. Saving changes sends it back for approval and hides it from buyers until then.</div>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-page" novalidate>
+    <section class="panel">
+      <h2>Basics</h2>
+      <fieldset class="choice-row"><legend class="sr-only">Listing type</legend>
+        <label [class.selected]="!isRent"><input type="radio" formControlName="listingType" value="SALE">For sale</label>
+        <label [class.selected]="isRent"><input type="radio" formControlName="listingType" value="RENT">For rent</label>
+      </fieldset>
+      <div class="form-group"><label for="p-title">Title</label><input id="p-title" class="form-control" formControlName="title" [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid"><ep-field-error [control]="form.controls.title" label="Title"></ep-field-error></div>
+      <div class="form-group"><label for="p-desc">Description</label><textarea id="p-desc" rows="5" class="form-control" formControlName="description" [class.is-invalid]="form.controls.description.touched && form.controls.description.invalid"></textarea><ep-field-error [control]="form.controls.description" label="Description"></ep-field-error></div>
+      <div class="form-row">
+        <div class="form-group col-md-4"><label for="p-cat">Category</label><select id="p-cat" class="custom-select" formControlName="category" [class.is-invalid]="form.controls.category.touched && form.controls.category.invalid"><option value="" disabled>Choose one</option><option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option></select><ep-field-error [control]="form.controls.category" label="Category"></ep-field-error></div>
+        <div class="form-group col-md-4"><label for="p-price">{{ isRent ? 'Monthly rent (₹)' : 'Price (₹)' }}</label><input id="p-price" type="number" class="form-control" formControlName="price" [class.is-invalid]="form.controls.price.touched && form.controls.price.invalid"><small class="text-muted" *ngIf="form.controls.price.value as price">{{ price | money }}</small><ep-field-error [control]="form.controls.price" label="Price"></ep-field-error></div>
+        <div class="form-group col-md-4"><label for="p-area">Area (sq ft)</label><input id="p-area" type="number" class="form-control" formControlName="areaSqft" [class.is-invalid]="form.controls.areaSqft.touched && form.controls.areaSqft.invalid"><ep-field-error [control]="form.controls.areaSqft" label="Area"></ep-field-error></div>
+        <ng-container *ngIf="isResidential">
+          <div class="form-group col-6 col-md-4"><label for="p-bed">Bedrooms</label><input id="p-bed" type="number" class="form-control" formControlName="bedrooms" [class.is-invalid]="form.controls.bedrooms.touched && form.controls.bedrooms.invalid"><ep-field-error [control]="form.controls.bedrooms" label="Bedrooms"></ep-field-error></div>
+          <div class="form-group col-6 col-md-4"><label for="p-bath">Bathrooms</label><input id="p-bath" type="number" class="form-control" formControlName="bathrooms" [class.is-invalid]="form.controls.bathrooms.touched && form.controls.bathrooms.invalid"><ep-field-error [control]="form.controls.bathrooms" label="Bathrooms"></ep-field-error></div>
+        </ng-container>
+        <div class="form-group col-md-4"><label for="p-furn">Furnishing</label><select id="p-furn" class="custom-select" formControlName="furnishing"><option *ngFor="let f of furnishing" [value]="f">{{ f | label }}</option></select></div>
+      </div>
+    </section>
+    <section class="panel" formGroupName="address">
+      <h2>Address</h2>
+      <div class="form-group"><label for="a-line">Street address</label><input id="a-line" class="form-control" formControlName="line" [class.is-invalid]="form.controls.address.controls.line.touched && form.controls.address.controls.line.invalid"><ep-field-error [control]="form.controls.address.controls.line" label="Street address"></ep-field-error></div>
+      <div class="form-row">
+        <div class="form-group col-sm-6"><label for="a-loc">Locality</label><input id="a-loc" class="form-control" formControlName="locality" [class.is-invalid]="form.controls.address.controls.locality.touched && form.controls.address.controls.locality.invalid"><ep-field-error [control]="form.controls.address.controls.locality" label="Locality"></ep-field-error></div>
+        <div class="form-group col-sm-6"><label for="a-city">City</label><input id="a-city" class="form-control" formControlName="city" [class.is-invalid]="form.controls.address.controls.city.touched && form.controls.address.controls.city.invalid"><ep-field-error [control]="form.controls.address.controls.city" label="City"></ep-field-error></div>
+        <div class="form-group col-sm-6"><label for="a-state">State</label><input id="a-state" class="form-control" formControlName="state" [class.is-invalid]="form.controls.address.controls.state.touched && form.controls.address.controls.state.invalid"><ep-field-error [control]="form.controls.address.controls.state" label="State"></ep-field-error></div>
+        <div class="form-group col-sm-6"><label for="a-pin">PIN code</label><input id="a-pin" class="form-control" inputmode="numeric" maxlength="6" formControlName="pincode" [class.is-invalid]="form.controls.address.controls.pincode.touched && form.controls.address.controls.pincode.invalid"><ep-field-error [control]="form.controls.address.controls.pincode" label="PIN code"></ep-field-error></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Amenities</h2>
+      <div class="chips"><label *ngFor="let a of amenities" [class.selected]="selected.has(a)"><input type="checkbox" [checked]="selected.has(a)" (change)="toggleAmenity(a)">{{ a }}</label></div>
+    </section>
+    <section class="panel" formArrayName="highlights">
+      <h2>Highlights <span class="optional">optional</span></h2>
+      <p class="text-muted" *ngIf="!form.controls.highlights.length">Facts buyers ask about, such as "Facing: East" or "Floor: 7 of 12".</p>
+      <div class="highlight-row" *ngFor="let row of form.controls.highlights.controls; let i = index" [formGroup]="row">
+        <div><input class="form-control" formControlName="label" placeholder="Facing" [attr.aria-label]="'Highlight ' + (i + 1) + ' name'" [class.is-invalid]="row.controls.label.touched && row.controls.label.invalid"><ep-field-error [control]="row.controls.label" label="Name"></ep-field-error></div>
+        <div><input class="form-control" formControlName="value" placeholder="East" [attr.aria-label]="'Highlight ' + (i + 1) + ' detail'" [class.is-invalid]="row.controls.value.touched && row.controls.value.invalid"><ep-field-error [control]="row.controls.value" label="Detail"></ep-field-error></div>
+        <button type="button" class="icon-btn" [attr.aria-label]="'Remove highlight ' + (i + 1)" (click)="removeHighlight(i)"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+      <button type="button" class="btn btn-sm btn-light" *ngIf="form.controls.highlights.length < maxHighlights" (click)="addHighlight()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add highlight</button>
+    </section>
+    <footer class="form-actions"><a class="btn btn-light" [routerLink]="backLink">Cancel</a><button class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : id ? 'Save changes' : 'Save draft' }}</button></footer>
+  </form>
+</ep-state>

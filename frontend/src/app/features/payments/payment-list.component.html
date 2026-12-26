@@ -1,0 +1,16 @@
+<ep-page-header heading="Payments" [description]="canVerify ? 'Check payments that buyers and tenants report, then verify them.' : 'Payments you have recorded.'"></ep-page-header>
+<section class="panel panel-table">
+  <div class="filters"><select class="custom-select" aria-label="Status" [value]="filters['status'] ?? ''" (change)="pick('status', $event)"><option value="">Any status</option><option value="PENDING">Pending</option><option value="VERIFIED">Verified</option><option value="REJECTED">Rejected</option><option value="REFUNDED">Refunded</option></select></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-indian-rupee-sign" emptyTitle="No payments" emptyText="Payments are recorded from an invoice." (retry)="reload()">
+    <table class="ep-table"><thead><tr><th>Payment</th><th>{{ isBuyer ? 'Paid to' : 'From' }}</th><th>Method</th><th class="num">Amount</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let p of items">
+        <td data-label="Payment"><div class="cell-main"><a [routerLink]="auth.home + '/invoices/' + p.invoice.id">{{ p.invoice.number }}</a><span>{{ p.reference }} · {{ p.paidOn | date: 'd MMM y' }}</span></div></td>
+        <td [attr.data-label]="isBuyer ? 'Paid to' : 'From'"><div class="cell-main"><strong>{{ isBuyer ? p.owner.name : p.buyer.name }}</strong><span>{{ p.property.title }}</span></div></td>
+        <td data-label="Method"><div class="cell-main"><strong>{{ p.method === 'UPI' ? 'UPI' : (p.method | label) }}</strong><span>{{ p.transactionRef }}</span></div></td>
+        <td data-label="Amount" class="num">₹{{ p.amount | number }}</td>
+        <td data-label="Status"><ep-status [value]="p.status"></ep-status></td>
+        <td class="actions"><ng-container *ngIf="canVerify && p.status === 'PENDING'"><button type="button" class="btn btn-sm btn-primary" (click)="verify(p)">Verify</button><button type="button" class="btn btn-sm btn-light" (click)="reject(p)">Reject</button></ng-container></td>
+      </tr></tbody></table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

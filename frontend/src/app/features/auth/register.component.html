@@ -1,0 +1,41 @@
+<ep-auth-frame heading="Create your account" description="What brings you here?">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="alert alert-danger" role="alert" *ngIf="error">{{ error }}</div>
+    <fieldset class="choice-row">
+      <legend class="sr-only">Account type</legend>
+      <label *ngFor="let role of roles" [class.selected]="form.controls.role.value === role.key">
+        <input type="radio" formControlName="role" [value]="role.key"><i class="fa-solid {{ role.icon }}" aria-hidden="true"></i>{{ role.label }}
+      </label>
+    </fieldset>
+    <div class="form-group">
+      <label for="name">Full name</label>
+      <input id="name" class="form-control" formControlName="name" autocomplete="name" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+      <ep-field-error [control]="form.controls.name" label="Name"></ep-field-error>
+    </div>
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email" [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid">
+      <ep-field-error [control]="form.controls.email" label="Email"></ep-field-error>
+    </div>
+    <div class="form-group">
+      <label for="phone">Phone <span class="optional">optional</span></label>
+      <input id="phone" type="tel" class="form-control" formControlName="phone" autocomplete="tel" [class.is-invalid]="form.controls.phone.touched && form.controls.phone.invalid">
+      <ep-field-error [control]="form.controls.phone" label="Phone number"></ep-field-error>
+    </div>
+    <div class="form-row">
+      <div class="form-group col-sm-6">
+        <label for="password">Password</label>
+        <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password" [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid">
+        <ep-field-error [control]="form.controls.password" label="Password"></ep-field-error>
+      </div>
+      <div class="form-group col-sm-6">
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" type="password" class="form-control" formControlName="confirm" autocomplete="new-password" [class.is-invalid]="form.controls.confirm.touched && (form.controls.confirm.invalid || form.hasError('mismatch'))">
+        <ep-field-error [control]="form.controls.confirm" label="Confirmation"></ep-field-error>
+        <small class="field-error" *ngIf="form.controls.confirm.touched && form.hasError('mismatch')">Passwords don't match</small>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" [disabled]="saving">{{ saving ? 'Creating account…' : 'Create account' }}</button>
+  </form>
+  <p class="mt-4 mb-0">Already registered? <a routerLink="/auth/login">Sign in</a></p>
+</ep-auth-frame>

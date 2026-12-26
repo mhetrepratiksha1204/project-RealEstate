@@ -1,0 +1,63 @@
+<a class="skip-link" href="#content" (click)="content.focus(); $event.preventDefault()">Skip to content</a>
+<div class="shell" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" [routerLink]="auth.home + '/dashboard'"><img src="assets/logo.svg" alt="" width="34" height="34"><span>EstatePro</span></a>
+    <nav aria-label="Main">
+      <ng-container *ngFor="let item of nav">
+        <p class="nav-heading" *ngIf="item.heading">{{ item.heading }}</p>
+        <a [routerLink]="auth.home + '/' + item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }" [title]="collapsed ? item.label : ''">
+          <i class="fa-solid {{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span>
+        </a>
+      </ng-container>
+    </nav>
+    <button type="button" class="logout" (click)="auth.logout()"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span></button>
+  </aside>
+  <div class="scrim" (click)="mobileOpen = false"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn" aria-label="Toggle menu" aria-controls="sidebar" (click)="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <ol>
+          <li *ngFor="let crumb of crumbs; let last = last">
+            <a *ngIf="!last" [routerLink]="crumb.url">{{ crumb.label }}</a>
+            <span *ngIf="last" aria-current="page">{{ crumb.label }}</span>
+          </li>
+        </ol>
+      </nav>
+      <form class="global-search" role="search" (submit)="search(term); $event.preventDefault()">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input #term type="search" placeholder="Search properties" aria-label="Search properties">
+      </form>
+
+      <div class="menu-wrap" (epClickOutside)="close('notifications')">
+        <button type="button" class="icon-btn" [attr.aria-label]="'Notifications, ' + (unread$ | async) + ' unread'" [attr.aria-expanded]="menu === 'notifications'" (click)="toggleMenu('notifications')">
+          <i class="fa-regular fa-bell"></i><span class="dot" *ngIf="unread$ | async as count">{{ count > 9 ? '9+' : count }}</span>
+        </button>
+        <div class="menu menu-wide" *ngIf="menu === 'notifications'">
+          <p class="menu-title">Notifications</p>
+          <button type="button" class="notice" *ngFor="let item of recent" [class.unread]="!item.readAt" (click)="open(item)">
+            <i class="fa-solid {{ item.icon }}" aria-hidden="true"></i>
+            <span><strong>{{ item.title }}</strong><small>{{ item.message }}</small><small>{{ item.createdAt | timeAgo }}</small></span>
+          </button>
+          <p class="text-muted px-3 py-2 mb-0" *ngIf="!recent.length">You're all caught up.</p>
+          <a class="menu-foot" [routerLink]="auth.home + '/notifications'">See all notifications</a>
+        </div>
+      </div>
+
+      <div class="menu-wrap" *ngIf="auth.user$ | async as user" (epClickOutside)="close('profile')">
+        <button type="button" class="profile-btn" aria-label="Account menu" [attr.aria-expanded]="menu === 'profile'" (click)="toggleMenu('profile')">
+          <span class="avatar">{{ user.name.charAt(0) }}</span>
+          <span class="who"><strong>{{ user.name }}</strong><small>{{ user.role.name }}</small></span>
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="menu" *ngIf="menu === 'profile'">
+          <a class="menu-item" [routerLink]="auth.home + '/profile'"><i class="fa-regular fa-user" aria-hidden="true"></i>My profile</a>
+          <button type="button" class="menu-item" (click)="auth.logout()"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Log out</button>
+        </div>
+      </div>
+    </header>
+    <main #content id="content" tabindex="-1"><router-outlet></router-outlet></main>
+  </div>
+</div>

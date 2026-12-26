@@ -1,0 +1,22 @@
+<ep-page-header heading="Tenants" description="Everyone who rents, or has rented, from you."></ep-page-header>
+<section class="panel panel-table"><ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-people-roof" emptyTitle="No tenants yet" emptyText="Tenants are added when you create a rental agreement." (retry)="reload()">
+  <table class="ep-table"><thead><tr><th>Tenant</th><th>Rents</th><th *ngIf="auth.role === 'ADMIN'">Owner</th><th>Household</th><th>Emergency contact</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody><tr *ngFor="let t of items">
+      <td data-label="Tenant"><div class="cell-main"><strong>{{ t.user.name }}</strong><span>{{ t.user.phone || t.user.email }}</span></div></td>
+      <td data-label="Rents"><div class="cell-main" *ngFor="let r of t.rentals"><a [routerLink]="auth.home + '/rentals/' + r.id">{{ r.property.title }}</a><span>{{ r.status === 'ACTIVE' ? 'Until ' + (r.endDate | date: 'd MMM y' : 'UTC') : 'Ended' }}</span></div></td>
+      <td data-label="Owner" *ngIf="auth.role === 'ADMIN'">{{ t.owner.name }}</td>
+      <td data-label="Household"><div class="cell-main"><strong>{{ t.occupants }} {{ t.occupants === 1 ? 'person' : 'people' }}</strong><span>{{ t.occupation }}</span></div></td>
+      <td data-label="Emergency contact"><div class="cell-main" *ngIf="t.emergencyName || t.emergencyPhone; else none"><strong>{{ t.emergencyName }}</strong><span>{{ t.emergencyPhone }}</span></div><ng-template #none>—</ng-template></td>
+      <td class="actions"><button type="button" class="btn btn-sm btn-light" (click)="edit(t)">Edit</button></td>
+    </tr></tbody></table>
+  <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+</ep-state></section>
+<ep-modal *ngIf="editing" [heading]="editing.user.name" (closed)="editing = null"><form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="form-row">
+    <div class="form-group col-sm-6"><label for="t-occ">Number of occupants</label><input id="t-occ" type="number" class="form-control" formControlName="occupants"><ep-field-error [control]="form.controls.occupants" label="Occupants"></ep-field-error></div>
+    <div class="form-group col-sm-6"><label for="t-job">Occupation</label><input id="t-job" class="form-control" formControlName="occupation"></div>
+    <div class="form-group col-sm-6"><label for="t-em">Emergency contact</label><input id="t-em" class="form-control" formControlName="emergencyName"></div>
+    <div class="form-group col-sm-6"><label for="t-ep">Emergency phone</label><input id="t-ep" type="tel" class="form-control" formControlName="emergencyPhone"><ep-field-error [control]="form.controls.emergencyPhone" label="Phone number"></ep-field-error></div>
+  </div>
+  <footer class="form-actions"><button type="button" class="btn btn-light" (click)="editing = null">Cancel</button><button class="btn btn-primary" [disabled]="saving">Save changes</button></footer>
+</form></ep-modal>

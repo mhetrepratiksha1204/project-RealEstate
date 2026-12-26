@@ -1,0 +1,49 @@
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <ng-container *ngIf="detail">
+    <ng-container *ngIf="detail.property as p">
+      <section class="gallery" *ngIf="p.images.length">
+        <img class="gallery-main" [src]="p.images[photo].url | fileUrl" [alt]="'Photo ' + (photo + 1) + ' of ' + p.title">
+        <div class="gallery-thumbs" *ngIf="p.images.length > 1"><button type="button" *ngFor="let image of p.images; let i = index" [class.current]="i === photo" [attr.aria-label]="'Show photo ' + (i + 1)" [attr.aria-pressed]="i === photo" (click)="photo = i"><img [src]="image.url | fileUrl" alt=""></button></div>
+      </section>
+      <div class="row">
+        <div class="col-lg-8">
+          <header class="listing-head">
+            <div><h1>{{ p.title }}</h1><p>{{ p.address.line }}, {{ p.address.city }}, {{ p.address.state }} {{ p.address.pincode }}</p></div>
+            <button type="button" class="btn btn-light" *epCan="'wishlist:use'" [attr.aria-pressed]="(saved$ | async)?.has(p.id)" (click)="toggleSaved()"><i class="fa-heart" [ngClass]="(saved$ | async)?.has(p.id) ? 'fa-solid text-danger' : 'fa-regular'" aria-hidden="true"></i> {{ (saved$ | async)?.has(p.id) ? 'Saved' : 'Save' }}</button>
+          </header>
+          <ul class="fact-strip">
+            <li *ngIf="p.bedrooms"><strong>{{ p.bedrooms }}</strong>Bedrooms</li><li *ngIf="p.bathrooms"><strong>{{ p.bathrooms }}</strong>Bathrooms</li>
+            <li><strong>{{ p.areaSqft | number }}</strong>Sq ft</li><li><strong>{{ p.price / p.areaSqft | money }}</strong>Per sq ft{{ p.listingType === 'RENT' ? ' a month' : '' }}</li>
+          </ul>
+          <section class="panel mb-4"><h2>About this property</h2><p class="prose">{{ p.description }}</p>
+            <dl class="spec two"><div><dt>Type</dt><dd>{{ p.category.name }}</dd></div><div><dt>Furnishing</dt><dd>{{ p.furnishing | label }}</dd></div><div *ngFor="let h of p.highlights"><dt>{{ h.label }}</dt><dd>{{ h.value }}</dd></div></dl>
+          </section>
+          <section class="panel mb-4" *ngIf="p.amenities.length"><h2>Amenities</h2><ul class="amenities"><li *ngFor="let a of p.amenities"><i class="fa-solid fa-check" aria-hidden="true"></i>{{ a }}</li></ul></section>
+          <section class="panel mb-4" *ngIf="detail.reviews as r">
+            <div class="panel-head"><h2>Reviews</h2><ep-stars *ngIf="r.count" [value]="r.average" [count]="r.count"></ep-stars></div>
+            <ul class="rows" *ngIf="r.items.length; else noReviews"><li *ngFor="let item of r.items"><span class="avatar">{{ item.author.charAt(0) }}</span><div><strong>{{ item.author }}</strong><ep-stars [value]="item.rating"></ep-stars><p class="mb-0 mt-1">{{ item.comment }}</p></div><small class="text-muted">{{ item.createdAt | date: 'MMM y' }}</small></li></ul>
+            <ng-template #noReviews><p class="text-muted mb-0">No reviews yet. Buyers can write one after a visit or booking.</p></ng-template>
+          </section>
+        </div>
+        <div class="col-lg-4">
+          <aside class="panel sticky mb-4">
+            <p class="property-price">{{ p.price | money: p.listingType }}</p>
+            <p><ep-status [value]="p.availability"></ep-status></p>
+            <ng-container *ngIf="p.availability === 'AVAILABLE'; else closed">
+              <button type="button" class="btn btn-primary btn-block" *epCan="'visits:request'" (click)="request = 'visit'">Schedule a visit</button>
+              <button type="button" class="btn btn-outline-primary btn-block" *epCan="'bookings:request'" (click)="request = 'booking'">Request booking</button>
+              <ng-container *epCan="'leads:create'"><button type="button" class="btn btn-light btn-block" *ngIf="!hasOpenEnquiry" (click)="request = 'enquiry'">Ask a question</button></ng-container>
+            </ng-container>
+            <ng-template #closed><p class="text-muted">This property is no longer taking requests.</p></ng-template>
+            <a class="d-block mt-3" *ngIf="hasOpenEnquiry && detail.lead" [routerLink]="['/buyer/leads', detail.lead.id]">View your enquiry</a>
+            <hr>
+            <div class="contact" *ngIf="p.agent as a; else noAgent"><span class="avatar">{{ a.name.charAt(0) }}</span><div><strong>{{ a.name }}</strong><small>Agent for this property</small><ep-stars *ngIf="detail.reviews.agent.count" [value]="detail.reviews.agent.average" [count]="detail.reviews.agent.count"></ep-stars><a *ngIf="a.phone" [href]="'tel:' + a.phone">{{ a.phone }}</a><a [href]="'mailto:' + a.email">{{ a.email }}</a></div></div>
+            <ng-template #noAgent><p class="text-muted mb-0">Send a request and we'll assign an agent to you.</p></ng-template>
+          </aside>
+        </div>
+      </div>
+      <section *ngIf="detail.similar.length"><h2 class="section-title">Similar properties</h2><div class="property-grid"><ep-property-card *ngFor="let s of detail.similar" [property]="s" [buyer]="true" [link]="['/buyer/marketplace', s.id]"></ep-property-card></div></section>
+      <ep-request-form *ngIf="request" [kind]="request" [property]="p" (sent)="sent()" (closed)="request = null"></ep-request-form>
+    </ng-container>
+  </ng-container>
+</ep-state>

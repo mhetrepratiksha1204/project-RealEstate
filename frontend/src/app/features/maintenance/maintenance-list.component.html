@@ -1,0 +1,38 @@
+<ep-page-header heading="Maintenance" [description]="canManage ? 'Problems reported by tenants, and what is being done.' : 'Report a problem in your home and follow the repair.'">
+  <button type="button" class="btn btn-primary" *ngIf="canRequest && homes.length" (click)="open()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Report a problem</button>
+</ep-page-header>
+<section class="panel panel-table">
+  <div class="filters">
+    <select class="custom-select" aria-label="Status" [value]="filters['status'] ?? ''" (change)="pick('status', $event)"><option value="">Any status</option><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="RESOLVED">Resolved</option><option value="CANCELLED">Cancelled</option></select>
+    <select class="custom-select" aria-label="Priority" [value]="filters['priority'] ?? ''" (change)="pick('priority', $event)"><option value="">Any priority</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></select>
+  </div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-screwdriver-wrench" emptyTitle="No requests" [emptyText]="canRequest && !homes.length ? 'You can report problems once you have an active rental agreement.' : 'Nothing needs fixing right now.'" (retry)="reload()">
+    <table class="ep-table"><thead><tr><th>Request</th><th>Property</th><th>Type</th><th>Priority</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let m of items">
+        <td data-label="Request"><div class="cell-main"><strong>{{ m.title }}</strong><span>{{ m.reference }} · {{ m.createdAt | date: 'd MMM y' }}</span></div></td>
+        <td data-label="Property"><div class="cell-main"><strong>{{ m.property.title }}</strong><span *ngIf="canManage">{{ m.buyer.name }}</span></div></td>
+        <td data-label="Type">{{ m.category | label }}</td>
+        <td data-label="Priority"><ep-status [value]="m.priority"></ep-status></td>
+        <td data-label="Status"><ep-status [value]="m.status"></ep-status></td>
+        <td class="actions"><button type="button" class="btn btn-sm btn-light" (click)="view(m)">{{ canManage && isOpen(m) ? 'Update' : 'View' }}</button></td>
+      </tr></tbody></table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>
+<ep-modal *ngIf="creating" heading="Report a problem" (closed)="creating = false"><form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="form-group" *ngIf="homes.length > 1"><label for="m-home">Home</label><select id="m-home" class="custom-select" formControlName="rental"><option *ngFor="let h of homes" [value]="h.id">{{ h.property.title }}</option></select></div>
+  <div class="form-group"><label for="m-title">What is wrong?</label><input id="m-title" class="form-control" formControlName="title" [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid"><ep-field-error [control]="form.controls.title" label="This"></ep-field-error></div>
+  <div class="form-row"><div class="form-group col-6"><label for="m-cat">Type</label><select id="m-cat" class="custom-select" formControlName="category"><option *ngFor="let c of categories" [value]="c">{{ c | label }}</option></select></div>
+  <div class="form-group col-6"><label for="m-pri">Priority</label><select id="m-pri" class="custom-select" formControlName="priority"><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div></div>
+  <div class="form-group"><label for="m-desc">Details</label><textarea id="m-desc" rows="4" class="form-control" formControlName="description" [class.is-invalid]="form.controls.description.touched && form.controls.description.invalid"></textarea><ep-field-error [control]="form.controls.description" label="Details"></ep-field-error></div>
+  <footer class="form-actions"><button type="button" class="btn btn-light" (click)="creating = false">Cancel</button><button class="btn btn-primary" [disabled]="saving">Send request</button></footer>
+</form></ep-modal>
+<ep-modal *ngIf="selected as m" [heading]="m.title" (closed)="selected = null">
+  <p>{{ m.description }}</p>
+  <ol class="timeline"><li *ngFor="let u of m.updates"><strong>{{ u.status | label }}</strong><span>{{ u.at | date: 'd MMM, h:mm a' }}<ng-container *ngIf="u.by"> · {{ u.by.name }}</ng-container></span><p class="mb-0" *ngIf="u.note">{{ u.note }}</p></li></ol>
+  <ng-container *ngIf="isOpen(m) && canManage">
+    <div class="form-group"><label for="m-note">Note for the tenant <span class="optional">optional</span></label><textarea id="m-note" rows="2" class="form-control" [formControl]="note"></textarea></div>
+    <footer class="form-actions"><button type="button" class="btn btn-light" [disabled]="saving" (click)="update('IN_PROGRESS')">{{ m.status === 'OPEN' ? 'Start work' : 'Add note' }}</button><button type="button" class="btn btn-primary" [disabled]="saving" (click)="update('RESOLVED')">Mark resolved</button></footer>
+  </ng-container>
+  <footer class="form-actions" *ngIf="m.status === 'OPEN' && canRequest"><button type="button" class="btn btn-light" (click)="cancel(m)">Cancel request</button></footer>
+</ep-modal>

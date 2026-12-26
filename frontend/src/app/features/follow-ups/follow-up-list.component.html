@@ -1,0 +1,17 @@
+<ep-page-header heading="Follow-ups" description="Reminders set on your leads, soonest first."></ep-page-header>
+<section class="panel panel-table">
+  <div class="tabs" role="group" aria-label="Show"><button type="button" *ngFor="let v of views" [class.active]="(filters['view'] ?? '') === v.key" [attr.aria-pressed]="(filters['view'] ?? '') === v.key" (click)="setFilter({ view: v.key })">{{ v.label }}</button></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-phone" emptyTitle="No follow-ups here" emptyText="Set reminders from a lead's page." (retry)="reload()">
+    <table class="ep-table">
+      <thead><tr><th>Buyer</th><th>What to do</th><th>{{ filters['view'] === 'done' ? 'Done' : 'Due' }}</th><th *ngIf="auth.role === 'ADMIN'">Agent</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let item of items">
+        <td data-label="Buyer"><div class="cell-main"><a [routerLink]="auth.home + '/leads/' + item.lead.id">{{ item.lead.buyer.name }}</a><span>{{ item.lead.property.title }}</span></div></td>
+        <td data-label="What to do"><div class="cell-main"><strong>{{ item.type | label }}</strong><span>{{ item.notes }}</span></div></td>
+        <td data-label="When"><span [class.text-danger]="isOverdue(item)">{{ item.completedAt || item.dueAt | date: 'd MMM, h:mm a' }}<ng-container *ngIf="isOverdue(item)"> (overdue)</ng-container></span></td>
+        <td data-label="Agent" *ngIf="auth.role === 'ADMIN'">{{ item.agent.name }}</td>
+        <td class="actions"><button type="button" class="btn btn-sm btn-outline-primary" *ngIf="!item.completedAt" (click)="complete(item)">Mark done</button></td>
+      </tr></tbody>
+    </table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

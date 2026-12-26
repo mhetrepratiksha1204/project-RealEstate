@@ -1,0 +1,29 @@
+<ep-page-header heading="Categories" description="Property types that sellers choose from and buyers filter by.">
+  <button type="button" class="btn btn-primary" (click)="edit('new')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add category</button>
+</ep-page-header>
+<section class="panel panel-table">
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-tags" emptyTitle="No categories yet" emptyText="Add one so sellers can list properties." (retry)="load()">
+    <table class="ep-table">
+      <thead><tr><th>Category</th><th>Bedrooms and bathrooms</th><th class="num">Properties</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let item of items">
+          <td data-label="Category"><i class="row-icon fa-solid {{ item.icon }}" aria-hidden="true"></i> <strong>{{ item.name }}</strong></td>
+          <td data-label="Bedrooms and bathrooms">{{ item.isResidential ? 'Asked for' : 'Not asked for' }}</td>
+          <td data-label="Properties" class="num">{{ item.propertyCount }}</td>
+          <td data-label="Status"><ep-status [value]="item.isActive ? 'ACTIVE' : 'INACTIVE'"></ep-status></td>
+          <td class="actions"><button type="button" class="btn btn-sm btn-light" (click)="edit(item)">Edit</button><button type="button" class="btn btn-sm btn-light" *ngIf="!item.propertyCount" (click)="remove(item)">Delete</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </ep-state>
+</section>
+<ep-modal *ngIf="editing" [heading]="editing === 'new' ? 'Add category' : 'Edit category'" (closed)="editing = null">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-group"><label for="c-name">Name</label><input id="c-name" class="form-control" formControlName="name" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid"><ep-field-error [control]="form.controls.name" label="Name"></ep-field-error></div>
+    <div class="form-group"><label for="c-desc">Description <span class="optional">optional</span></label><input id="c-desc" class="form-control" formControlName="description"><ep-field-error [control]="form.controls.description" label="Description"></ep-field-error></div>
+    <fieldset class="form-group"><legend>Icon</legend><div class="icon-choices"><label *ngFor="let icon of icons" [class.selected]="form.controls.icon.value === icon"><input type="radio" formControlName="icon" [value]="icon" [attr.aria-label]="icon.slice(3)"><i class="fa-solid {{ icon }}"></i></label></div></fieldset>
+    <label class="check"><input type="checkbox" formControlName="isResidential"> Ask for bedrooms and bathrooms</label>
+    <label class="check"><input type="checkbox" formControlName="isActive"> Available for new listings</label>
+    <footer class="form-actions"><button type="button" class="btn btn-light" (click)="editing = null">Cancel</button><button class="btn btn-primary" [disabled]="saving">Save category</button></footer>
+  </form>
+</ep-modal>

@@ -1,0 +1,40 @@
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <ng-container *ngIf="data"><ng-container *ngIf="data.rental as r">
+    <ep-page-header [heading]="r.property.title" [description]="r.reference + ' · ' + (r.property.address | place)">
+      <ep-status [value]="r.status"></ep-status>
+      <a class="btn btn-light" *ngIf="auth.role === 'BUYER' && r.status === 'ACTIVE'" [routerLink]="auth.home + '/maintenance'" [queryParams]="{ new: r.id }">Report a problem</a>
+      <ng-container *ngIf="canManage && r.status === 'ACTIVE'"><button type="button" class="btn btn-light" (click)="end()">End agreement</button><button type="button" class="btn btn-primary" (click)="openRenew()">Renew</button></ng-container>
+    </ep-page-header>
+    <div class="alert alert-warning" *ngIf="r.status === 'ENDED'">Ended on {{ r.endedAt | date: 'd MMMM y' }}: {{ r.endReason }}</div>
+    <div class="row">
+      <div class="col-lg-8">
+        <section class="panel panel-table mb-4" *ngIf="auth.can('payments:read')"><h2 class="table-title">Rent</h2>
+          <table class="ep-table"><thead><tr><th>Period</th><th>Due</th><th class="num">Amount</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody><tr *ngFor="let i of data.invoices"><td data-label="Period"><div class="cell-main"><strong>{{ i.items[0].label.replace('Rent, ', '') }}</strong><span>{{ i.number }}</span></div></td><td data-label="Due">{{ i.dueDate | date: 'd MMM y' : 'UTC' }}</td><td data-label="Amount" class="num">₹{{ i.total | number }}</td><td data-label="Status"><ep-status [value]="i.overdue ? 'OVERDUE' : i.status"></ep-status></td><td class="actions"><a class="btn btn-sm btn-light" [routerLink]="auth.home + '/invoices/' + i.id">Open</a></td></tr></tbody></table>
+          <p class="text-muted px-3 py-3 mb-0" *ngIf="!data.invoices.length">The first invoice appears a week before rent is due.</p>
+        </section>
+        <section class="panel mb-4"><h2>Maintenance</h2>
+          <ul class="rows" *ngIf="data.maintenance.length; else noRequests"><li *ngFor="let m of data.maintenance"><i class="row-icon fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><div><strong>{{ m.title }}</strong><span>{{ m.reference }} · {{ m.createdAt | date: 'd MMM y' }}</span></div><ep-status [value]="m.status"></ep-status></li></ul>
+          <ng-template #noRequests><p class="text-muted mb-0">No requests.</p></ng-template>
+        </section>
+      </div>
+      <div class="col-lg-4">
+        <section class="panel mb-4"><h2>Terms</h2><dl class="spec">
+          <div><dt>Monthly rent</dt><dd>₹{{ r.monthlyRent | number }}</dd></div><div><dt>Deposit</dt><dd>₹{{ r.deposit | number }}</dd></div>
+          <div><dt>Starts</dt><dd>{{ r.startDate | date: 'd MMM y' : 'UTC' }}</dd></div><div><dt>Ends</dt><dd>{{ r.endDate | date: 'd MMM y' : 'UTC' }}</dd></div><div><dt>Term</dt><dd>{{ r.termMonths }} months</dd></div></dl>
+          <p class="prose mt-3 mb-0" *ngIf="r.terms">{{ r.terms }}</p></section>
+        <section class="panel mb-4"><h2>People</h2>
+          <div class="contact"><span class="avatar">{{ r.buyer.name.charAt(0) }}</span><div><strong>{{ r.buyer.name }}</strong><small>Tenant, {{ r.tenant.occupants }} {{ r.tenant.occupants === 1 ? 'occupant' : 'occupants' }}</small><a [href]="'mailto:' + r.buyer.email">{{ r.buyer.email }}</a></div></div>
+          <div class="contact"><span class="avatar">{{ r.owner.name.charAt(0) }}</span><div><strong>{{ r.owner.name }}</strong><small>Owner</small><a [href]="'mailto:' + r.owner.email">{{ r.owner.email }}</a></div></div>
+          <div class="contact" *ngIf="r.agent as a"><span class="avatar">{{ a.name.charAt(0) }}</span><div><strong>{{ a.name }}</strong><small>Agent</small><a [href]="'mailto:' + a.email">{{ a.email }}</a></div></div>
+        </section>
+      </div>
+    </div>
+  </ng-container></ng-container>
+</ep-state>
+<ep-modal *ngIf="renewing" heading="Renew agreement" (closed)="renewing = false"><form [formGroup]="form" (ngSubmit)="renew()" novalidate>
+  <div class="form-row"><div class="form-group col-6"><label for="w-m">Extra months</label><input id="w-m" type="number" class="form-control" formControlName="months"><ep-field-error [control]="form.controls.months" label="Extra months"></ep-field-error></div>
+  <div class="form-group col-6"><label for="w-r">New monthly rent (₹)</label><input id="w-r" type="number" class="form-control" formControlName="monthlyRent"><ep-field-error [control]="form.controls.monthlyRent" label="Monthly rent"></ep-field-error></div></div>
+  <p class="text-muted">The new rent applies to the next invoice that is raised.</p>
+  <footer class="form-actions"><button type="button" class="btn btn-light" (click)="renewing = false">Cancel</button><button class="btn btn-primary" [disabled]="saving">Renew</button></footer>
+</form></ep-modal>

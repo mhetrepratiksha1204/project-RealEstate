@@ -1,0 +1,28 @@
+<ep-page-header [heading]="title" [description]="isBuyer ? 'Questions and requests you have sent.' : 'Every enquiry, and who is handling it.'">
+  <a *epCan="'leads:manage'" class="btn btn-light" [routerLink]="auth.home + '/crm'">Open pipeline</a>
+</ep-page-header>
+<section class="panel panel-table">
+  <div class="filters">
+    <select class="custom-select" aria-label="Stage" [value]="filters['stage'] ?? ''" (change)="pick('stage', $event)"><option value="">All stages</option><option *ngFor="let s of stages" [value]="s">{{ s | label }}</option></select>
+    <label class="check" *epCan="'leads:assign'"><input type="checkbox" [checked]="filters['unassigned'] === 'true'" (change)="setFilter({ unassigned: filters['unassigned'] ? null : 'true', stage: null })"> Without an agent</label>
+  </div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-paper-plane" emptyTitle="No enquiries" [emptyText]="isBuyer ? 'Ask a question on any property to start a conversation.' : 'New enquiries from buyers appear here.'" (retry)="reload()">
+    <table class="ep-table">
+      <thead><tr><th>{{ isBuyer ? 'Property' : 'Buyer' }}</th><th>{{ isBuyer ? 'Your message' : 'Property' }}</th><th>Stage</th><th>Agent</th><th>Received</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let lead of items">
+          <td [attr.data-label]="isBuyer ? 'Property' : 'Buyer'"><div class="cell-main"><a [routerLink]="auth.home + '/leads/' + lead.id">{{ isBuyer ? lead.property.title : lead.buyer.name }}</a><span>{{ isBuyer ? (lead.property.address | place) : lead.buyer.email }}</span></div></td>
+          <td [attr.data-label]="isBuyer ? 'Your message' : 'Property'"><span class="clamp">{{ isBuyer ? lead.message : lead.property.title }}</span></td>
+          <td data-label="Stage"><ep-status [value]="lead.stage"></ep-status></td>
+          <td data-label="Agent">{{ lead.agent?.name || 'Not assigned' }}</td>
+          <td data-label="Received">{{ lead.createdAt | date: 'd MMM y' }}</td>
+          <td class="actions">
+            <ng-container *epCan="'leads:assign'"><button type="button" class="btn btn-sm btn-outline-primary" *ngIf="!lead.agent && lead.stage !== 'LOST' && lead.stage !== 'CONVERTED'" (click)="assign(lead)">Assign</button></ng-container>
+            <a class="btn btn-sm btn-light" [routerLink]="auth.home + '/leads/' + lead.id">Open</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

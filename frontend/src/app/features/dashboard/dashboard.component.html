@@ -1,0 +1,56 @@
+<ep-page-header [heading]="'Hello, ' + (auth.user?.name ?? '').split(' ')[0]" [description]="copy.description">
+  <a *ngIf="role === 'SELLER'" routerLink="/seller/properties/new" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add property</a>
+  <a *ngIf="role === 'BUYER'" routerLink="/buyer/marketplace" class="btn btn-primary">Browse properties</a>
+</ep-page-header>
+
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <ng-container *ngIf="data">
+    <section class="tasks" *ngIf="openTasks.length" aria-label="Needs attention">
+      <a *ngFor="let task of openTasks" [routerLink]="auth.home + '/' + task.link" [queryParams]="task.params">
+        <strong>{{ task.count }}</strong><span>{{ task.label }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <section class="stats" aria-label="Summary">
+      <a class="stat" *ngFor="let card of data.cards" [routerLink]="auth.home + '/' + card.link">
+        <span><i class="fa-solid {{ card.icon }}" aria-hidden="true"></i>{{ card.label }}</span>
+        <strong>{{ card.format === 'money' ? (card.value | money) : (card.value | number) }}</strong>
+      </a>
+    </section>
+
+    <div class="row" *ngIf="data.stages">
+      <div class="col-lg-7 mb-4"><section class="panel h-100"><h2>Enquiries, last six months</h2><ep-bar-chart [labels]="monthLabels" [values]="monthValues" caption="Enquiries"></ep-bar-chart></section></div>
+      <div class="col-lg-5 mb-4"><section class="panel h-100"><h2>Leads by stage</h2><ep-bar-chart [labels]="stageLabels" [values]="stageValues" caption="Leads" [horizontal]="true"></ep-bar-chart></section></div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-7 mb-4" *ngIf="data.visits">
+        <section class="panel h-100">
+          <h2>Upcoming visits</h2>
+          <ul class="rows" *ngIf="data.visits.length; else noVisits">
+            <li *ngFor="let visit of data.visits">
+              <time class="date-chip" [dateTime]="visit.scheduledAt"><strong>{{ visit.scheduledAt | date: 'd' }}</strong>{{ visit.scheduledAt | date: 'MMM' }}</time>
+              <div><strong>{{ visit.property.title }}</strong><span>{{ visit.scheduledAt | date: 'EEE, h:mm a' }} · {{ role === 'BUYER' ? (visit.property.address | place) : visit.buyer.name }}</span></div>
+              <ep-status [value]="visit.status"></ep-status>
+            </li>
+          </ul>
+          <ng-template #noVisits><p class="text-muted mb-0">No visits planned.</p></ng-template>
+        </section>
+      </div>
+      <div class="mb-4" [ngClass]="data.visits ? 'col-lg-5' : 'col-12'">
+        <section class="panel h-100">
+          <h2>Recent activity</h2>
+          <ul class="rows" *ngIf="data.activity.length; else quiet">
+            <li *ngFor="let item of data.activity"><i class="row-icon fa-solid {{ item.icon }}" aria-hidden="true"></i><div><strong>{{ item.title }}</strong><span>{{ item.message }}</span></div><small class="text-muted">{{ item.createdAt | timeAgo }}</small></li>
+          </ul>
+          <ng-template #quiet><p class="text-muted mb-0">Updates about your listings, visits and bookings will show here.</p></ng-template>
+        </section>
+      </div>
+    </div>
+
+    <section *ngIf="data.properties?.length">
+      <h2 class="section-title">{{ copy.listings }}</h2>
+      <div class="property-grid"><ep-property-card *ngFor="let property of data.properties" [property]="property" [buyer]="role === 'BUYER'" [link]="[listingPath, property.id]"></ep-property-card></div>
+    </section>
+  </ng-container>
+</ep-state>

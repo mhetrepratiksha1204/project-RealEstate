@@ -1,0 +1,22 @@
+<ep-page-header heading="Documents" description="Private to you, unless you share a file with the people on a rental or property. Admins can see all files."><button type="button" class="btn btn-primary" (click)="open()"><i class="fa-solid fa-upload" aria-hidden="true"></i> Upload document</button></ep-page-header>
+<section class="panel panel-table">
+  <div class="filters"><input type="search" class="form-control" placeholder="Search by title" aria-label="Search documents" [value]="filters['q'] ?? ''" (input)="search($event)"><select class="custom-select" aria-label="Type" [value]="filters['type'] ?? ''" (change)="pick('type', $event)"><option value="">Any type</option><option *ngFor="let t of types" [value]="t">{{ t | label }}</option></select></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-folder-open" emptyTitle="No documents" emptyText="Keep agreements, identity papers and receipts here." (retry)="reload()">
+    <table class="ep-table"><thead><tr><th>Document</th><th>Type</th><th>Linked to</th><th>Uploaded by</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let d of items">
+        <td data-label="Document"><div class="cell-main"><strong>{{ d.title }}</strong><span>{{ d.fileName }} · {{ size(d.size) }}</span></div></td><td data-label="Type">{{ d.type | label }}</td>
+        <td data-label="Linked to"><div class="cell-main" *ngIf="d.rental || d.property; else notLinked"><strong>{{ d.rental?.reference || d.property?.title }}</strong><span>{{ d.shared ? 'Shared' : 'Private' }}</span></div><ng-template #notLinked>Private</ng-template></td>
+        <td data-label="Uploaded by"><div class="cell-main"><strong>{{ d.uploadedBy.name }}</strong><span>{{ d.createdAt | date: 'd MMM y' }}</span></div></td>
+        <td class="actions"><button type="button" class="btn btn-sm btn-light" (click)="download(d)">Download</button><button type="button" class="btn btn-sm btn-light" *ngIf="canDelete(d)" (click)="remove(d)">Delete</button></td>
+      </tr></tbody></table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>
+<ep-modal *ngIf="uploading" heading="Upload document" (closed)="uploading = false"><form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="form-group"><label for="d-file">File</label><input id="d-file" type="file" class="form-control-file" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="choose($event)"><small class="text-muted">PDF, JPG, PNG or WebP, up to 10 MB</small><small class="field-error" role="alert" *ngIf="fileError">{{ fileError }}</small></div>
+  <div class="form-group"><label for="d-title">Title</label><input id="d-title" class="form-control" formControlName="title" [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid"><ep-field-error [control]="form.controls.title" label="Title"></ep-field-error></div>
+  <div class="form-row"><div class="form-group col-sm-6"><label for="d-type">Type</label><select id="d-type" class="custom-select" formControlName="type"><option *ngFor="let t of types" [value]="t">{{ t | label }}</option></select></div>
+  <div class="form-group col-sm-6"><label for="d-target">Link to <span class="optional">optional</span></label><select id="d-target" class="custom-select" formControlName="target"><option value="">Nothing</option><optgroup label="Rentals" *ngIf="targets.rentals.length"><option *ngFor="let r of targets.rentals" [value]="'rental:' + r.id">{{ r.reference }}, {{ r.property.title }}</option></optgroup><optgroup label="Properties" *ngIf="targets.properties.length"><option *ngFor="let p of targets.properties" [value]="'property:' + p.id">{{ p.title }}</option></optgroup></select></div></div>
+  <label class="check" *ngIf="form.controls.target.value as target"><input type="checkbox" formControlName="shared"> Share with the {{ target.startsWith('rental') ? 'tenant, owner and agent' : 'owner and agent' }}</label>
+  <footer class="form-actions"><button type="button" class="btn btn-light" (click)="uploading = false">Cancel</button><button class="btn btn-primary" [disabled]="saving">{{ saving ? 'Uploading…' : 'Upload' }}</button></footer>
+</form></ep-modal>

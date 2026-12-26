@@ -1,0 +1,20 @@
+<ep-page-header heading="Invoices" [description]="isBuyer ? 'Booking amounts and rent for you to pay.' : 'Booking amounts and rent, raised automatically.'"></ep-page-header>
+<section class="panel panel-table">
+  <div class="filters">
+    <select class="custom-select" aria-label="Status" [value]="filters['status'] ?? ''" (change)="pick('status', $event)"><option value="">Any status</option><option value="DUE">Due</option><option value="OVERDUE">Overdue</option><option value="PAID">Paid</option><option value="VOID">Void</option><option value="REFUNDED">Refunded</option></select>
+    <select class="custom-select" aria-label="Type" [value]="filters['type'] ?? ''" (change)="pick('type', $event)"><option value="">Booking and rent</option><option value="BOOKING">Booking</option><option value="RENT">Rent</option></select>
+  </div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-file-invoice" emptyTitle="No invoices" emptyText="An invoice is raised when a booking is approved or rent is due." (retry)="reload()">
+    <table class="ep-table"><thead><tr><th>Invoice</th><th>For</th><th>{{ isBuyer ? 'Pay to' : 'Billed to' }}</th><th>Due</th><th class="num">Amount</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let i of items">
+        <td data-label="Invoice"><a [routerLink]="auth.home + '/invoices/' + i.id"><strong>{{ i.number }}</strong></a></td>
+        <td data-label="For"><div class="cell-main"><strong>{{ i.property.title }}</strong><span>{{ i.items[0].label }}</span></div></td>
+        <td [attr.data-label]="isBuyer ? 'Pay to' : 'Billed to'">{{ isBuyer ? i.owner.name : i.buyer.name }}</td>
+        <td data-label="Due">{{ i.dueDate | date: 'd MMM y' : 'UTC' }}</td>
+        <td data-label="Amount" class="num">₹{{ i.total | number }}</td>
+        <td data-label="Status"><ep-status [value]="i.overdue ? 'OVERDUE' : i.status"></ep-status></td>
+        <td class="actions"><a class="btn btn-sm" [ngClass]="isBuyer && i.status === 'DUE' ? 'btn-primary' : 'btn-light'" [routerLink]="auth.home + '/invoices/' + i.id">{{ isBuyer && i.status === 'DUE' ? 'Pay' : 'Open' }}</a></td>
+      </tr></tbody></table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

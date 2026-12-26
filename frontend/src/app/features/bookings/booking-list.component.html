@@ -1,0 +1,24 @@
+<ep-page-header heading="Bookings" [description]="canReview ? 'Approve a request to reserve the property and send an invoice. Once it is paid, confirm to close the deal.' : 'Booking requests and where they stand.'"></ep-page-header>
+<section class="panel panel-table">
+  <div class="filters"><select class="custom-select" aria-label="Status" [value]="filters['status'] ?? ''" (change)="pick('status', $event)"><option value="">Any status</option><option *ngFor="let s of statuses" [value]="s">{{ s | label }}</option></select></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-file-signature" emptyTitle="No bookings" [emptyText]="auth.role === 'BUYER' ? 'Open a property and choose Request booking.' : 'Booking requests appear here.'" (retry)="reload()">
+    <table class="ep-table">
+      <thead><tr><th>Booking</th><th>{{ auth.role === 'BUYER' ? 'Agent' : 'Buyer' }}</th><th class="num">Offer</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let b of items">
+        <td data-label="Booking"><div class="cell-main"><strong>{{ b.property.title }}</strong><span>{{ b.reference }} · {{ b.createdAt | date: 'd MMM y' }}<ng-container *ngIf="b.moveInDate"> · Move in {{ b.moveInDate | date: 'd MMM y' }}</ng-container></span><span *ngIf="b.decisionReason || b.note">{{ b.decisionReason || b.note }}</span></div></td>
+        <td [attr.data-label]="auth.role === 'BUYER' ? 'Agent' : 'Buyer'">{{ (auth.role === 'BUYER' ? b.agent?.name : b.buyer.name) || 'Not assigned' }}</td>
+        <td data-label="Offer" class="num"><div class="cell-main"><strong>{{ b.offerAmount | money: b.property.listingType }}</strong><span>Listed {{ b.property.price | money }}</span></div></td>
+        <td data-label="Status"><ep-status [value]="b.status"></ep-status><small class="d-block text-muted mt-1" *ngIf="b.status === 'APPROVED' && b.invoice">{{ b.invoice.status === 'PAID' ? 'Paid, ready to confirm' : 'Waiting for payment' }}</small></td>
+        <td class="actions">
+          <ng-container *ngIf="canReview">
+            <ng-container *ngIf="b.status === 'REQUESTED'"><button type="button" class="btn btn-sm btn-primary" (click)="approve(b)">Approve</button><button type="button" class="btn btn-sm btn-light" (click)="reject(b)">Reject</button></ng-container>
+            <button type="button" class="btn btn-sm btn-primary" *ngIf="b.status === 'APPROVED' && b.invoice?.status === 'PAID'" (click)="confirm(b)">Confirm</button>
+          </ng-container>
+          <a *ngIf="b.invoice && auth.can('payments:read')" class="btn btn-sm" [ngClass]="auth.role === 'BUYER' && b.status === 'APPROVED' && b.invoice.status === 'DUE' ? 'btn-primary' : 'btn-light'" [routerLink]="auth.home + '/invoices/' + b.invoice.id">{{ auth.role === 'BUYER' && b.status === 'APPROVED' && b.invoice.status === 'DUE' ? 'Pay now' : 'Invoice' }}</a>
+          <button type="button" class="btn btn-sm btn-light" *ngIf="canCancel && !(auth.role === 'BUYER' && b.invoice?.status === 'PAID') && (b.status === 'REQUESTED' || b.status === 'APPROVED')" (click)="cancel(b)">Cancel</button>
+        </td>
+      </tr></tbody>
+    </table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>

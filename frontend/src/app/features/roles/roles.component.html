@@ -1,0 +1,17 @@
+<ep-page-header heading="Roles" description="What each role may do. Changes apply to the API at once, and to menus after a reload."></ep-page-header>
+<section class="panel panel-table">
+  <ep-state [loading]="loading" [error]="error" (retry)="load()">
+    <div class="table-responsive">
+      <table class="matrix">
+        <thead><tr><th scope="col">Permission</th><th scope="col" *ngFor="let role of roles">{{ role.name }}<small>{{ role.userCount }} {{ role.userCount === 1 ? 'user' : 'users' }}</small></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let permission of permissions">
+            <th scope="row">{{ name(permission) }}</th>
+            <td *ngFor="let role of roles"><input type="checkbox" [checked]="granted[role.id].has(permission)" [disabled]="locked(role, permission)" [attr.aria-label]="role.name + ', ' + name(permission)" (change)="toggle(role, permission)"></td>
+          </tr>
+        </tbody>
+        <tfoot><tr><th></th><td *ngFor="let role of roles"><button type="button" class="btn btn-sm btn-primary" [disabled]="saving || !changed(role)" [attr.aria-label]="'Save ' + role.name" (click)="save(role)">Save</button></td></tr></tfoot>
+      </table>
+    </div>
+  </ep-state>
+</section>

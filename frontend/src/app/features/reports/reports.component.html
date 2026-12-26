@@ -1,0 +1,20 @@
+<ep-page-header heading="Reports" description="Properties and leads created, bookings confirmed and money collected in the period.">
+  <button type="button" class="btn btn-light" [disabled]="!report" (click)="download()"><i class="fa-solid fa-download" aria-hidden="true"></i> Download CSV</button>
+</ep-page-header>
+<form class="report-range" [formGroup]="form" (ngSubmit)="apply()"><label for="x-from">From</label><input id="x-from" type="date" class="form-control" formControlName="from"><label for="x-to">to</label><input id="x-to" type="date" class="form-control" formControlName="to"><button class="btn btn-primary" [disabled]="form.invalid">Apply</button></form>
+<ep-state [loading]="loading" [error]="error" (retry)="retry()"><ng-container *ngIf="report as r">
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><span><i class="fa-solid fa-filter" aria-hidden="true"></i>Leads</span><strong>{{ leadTotal | number }}</strong><small>{{ conversion }}% converted</small></div>
+    <div class="stat"><span><i class="fa-solid fa-file-signature" aria-hidden="true"></i>Bookings confirmed</span><strong>{{ confirmed | number }}</strong></div>
+    <div class="stat"><span><i class="fa-solid fa-key" aria-hidden="true"></i>Active rentals</span><strong>{{ r.rentals.active }}</strong><small>{{ r.rentals.ended }} ended</small></div>
+    <div class="stat" *ngIf="r.payments"><span><i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>Collected</span><strong>{{ collected | money }}</strong><small>{{ invoiceTotal('DUE') | money }} still due</small></div>
+  </section>
+  <div class="row">
+    <div class="col-12 mb-4" *ngIf="r.payments"><section class="panel"><h2>Money collected by month</h2><ep-bar-chart [labels]="charts.collected.labels" [values]="charts.collected.values" [money]="true" caption="Collected"></ep-bar-chart></section></div>
+    <div class="col-lg-6 mb-4"><section class="panel h-100"><h2>Leads by month</h2><ep-bar-chart [labels]="charts.leads.labels" [values]="charts.leads.values" caption="Leads"></ep-bar-chart></section></div>
+    <div class="col-lg-6 mb-4"><section class="panel h-100"><h2>Leads by stage</h2><ep-bar-chart [labels]="charts.stages.labels" [values]="charts.stages.values" caption="Leads" [horizontal]="true"></ep-bar-chart></section></div>
+    <div class="col-lg-6 mb-4"><section class="panel h-100"><h2>Bookings confirmed by month</h2><ep-bar-chart [labels]="charts.bookings.labels" [values]="charts.bookings.values" caption="Bookings"></ep-bar-chart></section></div>
+    <div class="col-lg-6 mb-4"><section class="panel h-100"><h2>New properties by category</h2><ep-bar-chart [labels]="charts.categories.labels" [values]="charts.categories.values" caption="Properties" [horizontal]="true"></ep-bar-chart></section></div>
+  </div>
+  <section class="panel panel-table" *ngIf="r.leads.agents.length"><h2 class="table-title">Agents</h2><table class="ep-table"><thead><tr><th>Agent</th><th class="num">Leads</th><th class="num">Converted</th><th class="num">Lost</th><th class="num">Conversion</th></tr></thead><tbody><tr *ngFor="let a of r.leads.agents"><td data-label="Agent"><strong>{{ a.name }}</strong></td><td data-label="Leads" class="num">{{ a.leads }}</td><td data-label="Converted" class="num">{{ a.converted }}</td><td data-label="Lost" class="num">{{ a.lost }}</td><td data-label="Conversion" class="num">{{ a.converted / a.leads | percent }}</td></tr></tbody></table></section>
+</ng-container></ep-state>

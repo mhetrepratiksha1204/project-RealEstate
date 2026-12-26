@@ -1,0 +1,20 @@
+<ep-auth-frame heading="Sign in" description="Pick up where you left off.">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="alert alert-danger" role="alert" *ngIf="error">{{ error }}</div>
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email" [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid">
+      <ep-field-error [control]="form.controls.email" label="Email"></ep-field-error>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-with-btn">
+        <input id="password" [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password" autocomplete="current-password" [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid">
+        <button type="button" class="icon-btn" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" (click)="showPassword = !showPassword"><i class="fa-regular" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+      </div>
+      <ep-field-error [control]="form.controls.password" label="Password"></ep-field-error>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" [disabled]="saving">{{ saving ? 'Signing in…' : 'Sign in' }}</button>
+  </form>
+  <p class="mt-4 mb-0">New to EstatePro? <a routerLink="/auth/register">Create an account</a></p>
+</ep-auth-frame>

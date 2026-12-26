@@ -1,0 +1,24 @@
+<ep-page-header heading="New agreement" description="Rent is invoiced each month from the start date."></ep-page-header>
+<ep-state [loading]="loading" [error]="error" [empty]="!bookings.length" icon="fa-key" emptyTitle="No bookings need an agreement" emptyText="Confirm a rental booking first." (retry)="load()">
+  <a empty-action class="btn btn-primary" [routerLink]="auth.home + '/bookings'">Go to bookings</a>
+  <form class="form-page" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="panel"><h2>Agreement</h2>
+      <div class="form-group"><label for="n-book">Booking</label><select id="n-book" class="custom-select" formControlName="booking" (change)="onBooking($event)"><option *ngFor="let b of bookings" [value]="b.id">{{ b.property.title }}, {{ b.buyer.name }}</option></select></div>
+      <div class="form-row">
+        <div class="form-group col-sm-4"><label for="n-start">Start date</label><input id="n-start" type="date" class="form-control" formControlName="startDate" [class.is-invalid]="form.controls.startDate.touched && form.controls.startDate.invalid"><ep-field-error [control]="form.controls.startDate" label="Start date"></ep-field-error></div>
+        <div class="form-group col-sm-4"><label for="n-term">Term (months)</label><input id="n-term" type="number" class="form-control" formControlName="termMonths" [class.is-invalid]="form.controls.termMonths.touched && form.controls.termMonths.invalid"><ep-field-error [control]="form.controls.termMonths" label="Term"></ep-field-error></div>
+        <div class="form-group col-sm-4"><label for="n-rent">Monthly rent (₹)</label><input id="n-rent" type="number" class="form-control" formControlName="monthlyRent" [class.is-invalid]="form.controls.monthlyRent.touched && form.controls.monthlyRent.invalid"><ep-field-error [control]="form.controls.monthlyRent" label="Monthly rent"></ep-field-error></div>
+      </div>
+      <div class="form-group"><label for="n-terms">Terms <span class="optional">optional</span></label><textarea id="n-terms" rows="3" class="form-control" formControlName="terms"></textarea><ep-field-error [control]="form.controls.terms" label="Terms"></ep-field-error></div>
+    </section>
+    <section class="panel" formGroupName="tenant"><h2>Tenant</h2>
+      <div class="form-row">
+        <div class="form-group col-sm-6"><label for="n-occ">Number of occupants</label><input id="n-occ" type="number" class="form-control" formControlName="occupants" [class.is-invalid]="form.controls.tenant.controls.occupants.touched && form.controls.tenant.controls.occupants.invalid"><ep-field-error [control]="form.controls.tenant.controls.occupants" label="Occupants"></ep-field-error></div>
+        <div class="form-group col-sm-6"><label for="n-job">Occupation <span class="optional">optional</span></label><input id="n-job" class="form-control" formControlName="occupation"></div>
+        <div class="form-group col-sm-6"><label for="n-em">Emergency contact <span class="optional">optional</span></label><input id="n-em" class="form-control" formControlName="emergencyName"></div>
+        <div class="form-group col-sm-6"><label for="n-ep">Emergency phone <span class="optional">optional</span></label><input id="n-ep" type="tel" class="form-control" formControlName="emergencyPhone" [class.is-invalid]="form.controls.tenant.controls.emergencyPhone.touched && form.controls.tenant.controls.emergencyPhone.invalid"><ep-field-error [control]="form.controls.tenant.controls.emergencyPhone" label="Phone number"></ep-field-error></div>
+      </div>
+    </section>
+    <footer class="form-actions"><a class="btn btn-light" [routerLink]="auth.home + '/rentals'">Cancel</a><button class="btn btn-primary" [disabled]="saving">{{ saving ? 'Creating…' : 'Create agreement' }}</button></footer>
+  </form>
+</ep-state>

@@ -1,0 +1,16 @@
+<ep-page-header heading="Reviews" [description]="canCreate ? 'Share what a property was really like after a visit or booking.' : 'What buyers say after a visit or booking.'"></ep-page-header>
+<section class="panel mb-4" *ngIf="reviewable.length"><h2>Waiting for your review</h2><ul class="rows"><li *ngFor="let p of reviewable"><img class="thumb" [src]="p.images | photo" alt=""><div><strong>{{ p.title }}</strong><span>{{ p.address | place }}</span></div><button type="button" class="btn btn-sm btn-primary" (click)="open(p)">Write review</button></li></ul></section>
+<section class="panel panel-table">
+  <div class="filters"><select class="custom-select" aria-label="Rating" [value]="filters['rating'] ?? ''" (change)="pick('rating', $event)"><option value="">Any rating</option><option *ngFor="let n of ['5', '4', '3', '2', '1']" [value]="n">{{ n }} {{ n === '1' ? 'star' : 'stars' }}</option></select></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-star" emptyTitle="No reviews" [emptyText]="canCreate ? 'You can review a property after a completed visit or a confirmed booking.' : 'Reviews from buyers appear here.'" (retry)="reload()">
+    <ul class="rows review-rows"><li *ngFor="let r of items"><div><strong>{{ r.property.title }}</strong><ep-stars [value]="r.rating"></ep-stars><p class="prose my-1">{{ r.comment }}</p><span>{{ canCreate ? 'You' : r.buyer.name }} · {{ r.createdAt | date: 'd MMM y' }}<ng-container *ngIf="r.agent && r.agentRating"> · {{ r.agent.name }} rated {{ r.agentRating }} out of 5</ng-container></span></div>
+      <ep-status *ngIf="canModerate || r.hidden" [value]="r.hidden ? 'HIDDEN' : 'PUBLISHED'"></ep-status><button type="button" class="btn btn-sm btn-light" *ngIf="canModerate" (click)="toggle(r)">{{ r.hidden ? 'Show' : 'Hide' }}</button></li></ul>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>
+<ep-modal *ngIf="reviewing" [heading]="'Review ' + reviewing.title" (closed)="reviewing = null"><form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <ep-star-input label="Property" formControlName="rating"></ep-star-input><small class="field-error" role="alert" *ngIf="form.controls.rating.touched && form.controls.rating.invalid">Choose a rating</small>
+  <ep-star-input *ngIf="reviewing.agent" [label]="reviewing.agent.name + ', agent (optional)'" formControlName="agentRating"></ep-star-input>
+  <div class="form-group mt-3"><label for="v-c">Your review</label><textarea id="v-c" rows="4" class="form-control" formControlName="comment" [class.is-invalid]="form.controls.comment.touched && form.controls.comment.invalid"></textarea><ep-field-error [control]="form.controls.comment" label="Your review"></ep-field-error><small class="text-muted">Other buyers see your first name.</small></div>
+  <footer class="form-actions"><button type="button" class="btn btn-light" (click)="reviewing = null">Cancel</button><button class="btn btn-primary" [disabled]="saving">Publish review</button></footer>
+</form></ep-modal>

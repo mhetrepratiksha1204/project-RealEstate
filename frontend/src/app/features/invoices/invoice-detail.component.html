@@ -1,0 +1,27 @@
+<ep-state [loading]="loading" [error]="error" (retry)="load()"><ng-container *ngIf="invoice as i">
+  <ep-page-header class="no-print" [heading]="i.number" [description]="i.property.title">
+    <button type="button" class="btn btn-light" (click)="print()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print or save PDF</button>
+    <button type="button" class="btn btn-primary" *ngIf="canPay" (click)="paying = true">{{ isBuyer ? 'Record my payment' : 'Record payment' }}</button>
+  </ep-page-header>
+  <div class="alert alert-info no-print d-flex align-items-center flex-wrap" *ngIf="pending as p"><span class="mr-auto">{{ isBuyer ? 'Your payment is waiting for the owner to verify it.' : 'A payment of ₹' + (p.amount | number) + ' is waiting to be verified. Reference: ' + (p.transactionRef || 'none given') + '.' }}</span>
+    <ng-container *ngIf="auth.can('payments:verify')"><button type="button" class="btn btn-sm btn-light ml-2" (click)="reject(p)">Reject</button><button type="button" class="btn btn-sm btn-primary ml-2" (click)="verify(p)">Verify</button></ng-container></div>
+  <article class="panel invoice">
+    <header><div class="brand"><img src="assets/logo.svg" alt="" width="34" height="34"><span>EstatePro</span></div><div><strong>Invoice {{ i.number }}</strong><ep-status [value]="i.overdue ? 'OVERDUE' : i.status"></ep-status></div></header>
+    <div class="invoice-parties">
+      <div><small>From</small><strong>{{ i.owner.name }}</strong><span>{{ i.owner.email }}</span><span>{{ i.owner.phone }}</span></div>
+      <div><small>Billed to</small><strong>{{ i.buyer.name }}</strong><span>{{ i.buyer.email }}</span><span>{{ i.buyer.phone }}</span></div>
+      <div><small>Issued</small><strong>{{ i.createdAt | date: 'd MMM y' }}</strong><small>Due</small><strong>{{ i.dueDate | date: 'd MMM y' : 'UTC' }}</strong></div>
+    </div>
+    <table><thead><tr><th>Description</th><th class="num">Amount</th></tr></thead>
+      <tbody><tr *ngFor="let item of i.items"><td>{{ item.label }}<small>{{ i.property.title }}, {{ i.property.address | place }}<ng-container *ngIf="i.booking || i.rental as source"> · {{ source.reference }}</ng-container></small></td><td class="num">₹{{ item.amount | number }}</td></tr></tbody>
+      <tfoot><tr><th>Total</th><td class="num">₹{{ i.total | number }}</td></tr></tfoot></table>
+  </article>
+  <section class="panel mt-4 no-print invoice-payments" *ngIf="payments.length"><h2>Payments</h2><ul class="rows"><li *ngFor="let p of payments"><i class="row-icon fa-solid fa-indian-rupee-sign" aria-hidden="true"></i><div><strong>₹{{ p.amount | number }} by {{ p.method | label }}</strong><span>{{ p.reference }} · {{ p.paidOn | date: 'd MMM y' }} · {{ recordedBy(p) }}</span><span *ngIf="p.rejectionReason" class="text-danger">{{ p.rejectionReason }}</span></div><ep-status [value]="p.status"></ep-status></li></ul></section>
+</ng-container></ep-state>
+<ep-modal *ngIf="paying && invoice" [heading]="'Record payment of ₹' + (invoice.total | number)" (closed)="paying = false"><form [formGroup]="form" (ngSubmit)="pay()" novalidate>
+  <p class="text-muted">{{ isBuyer ? 'Pay the owner directly, then enter the details here. EstatePro does not take money.' : 'Use this for money you have already received.' }}</p>
+  <div class="form-row"><div class="form-group col-sm-6"><label for="i-m">Method</label><select id="i-m" class="custom-select" formControlName="method"><option *ngFor="let m of methods" [value]="m">{{ m === 'UPI' ? 'UPI' : (m | label) }}</option></select></div>
+  <div class="form-group col-sm-6"><label for="i-d">Paid on</label><input id="i-d" type="date" class="form-control" [max]="today" formControlName="paidOn" [class.is-invalid]="form.controls.paidOn.touched && form.controls.paidOn.invalid"><ep-field-error [control]="form.controls.paidOn" label="Date"></ep-field-error></div></div>
+  <div class="form-group"><label for="i-t">Transaction reference <span class="optional">optional</span></label><input id="i-t" class="form-control" formControlName="transactionRef"><ep-field-error [control]="form.controls.transactionRef" label="Reference"></ep-field-error></div>
+  <footer class="form-actions"><button type="button" class="btn btn-light" (click)="paying = false">Cancel</button><button class="btn btn-primary" [disabled]="saving">Record payment</button></footer>
+</form></ep-modal>

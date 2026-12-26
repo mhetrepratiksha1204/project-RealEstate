@@ -1,0 +1,16 @@
+<ep-modal [heading]="copy.title" (closed)="closed.emit()">
+  <p class="text-muted">{{ property.title }}</p>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <ng-container *ngIf="kind === 'enquiry'">
+      <div class="form-group"><label for="r-msg">Your question</label><textarea id="r-msg" rows="4" class="form-control" formControlName="message" [class.is-invalid]="form.controls.message.touched && form.controls.message.invalid"></textarea><ep-field-error [control]="form.controls.message" label="Your question"></ep-field-error></div>
+      <div class="form-group"><label for="r-phone">Phone <span class="optional">optional</span></label><input id="r-phone" type="tel" class="form-control" formControlName="phone" [class.is-invalid]="form.controls.phone.touched && form.controls.phone.invalid"><ep-field-error [control]="form.controls.phone" label="Phone number"></ep-field-error></div>
+    </ng-container>
+    <div class="form-group" *ngIf="kind === 'visit'"><label for="r-date">Preferred date and time</label><input id="r-date" type="datetime-local" class="form-control" [min]="minDate" formControlName="scheduledAt" [class.is-invalid]="form.controls.scheduledAt.touched && form.controls.scheduledAt.invalid"><ep-field-error [control]="form.controls.scheduledAt" label="Date and time"></ep-field-error></div>
+    <ng-container *ngIf="kind === 'booking'">
+      <div class="form-group"><label for="r-offer">{{ property.listingType === 'RENT' ? 'Monthly rent you offer (₹)' : 'Your offer (₹)' }}</label><input id="r-offer" type="number" class="form-control" formControlName="offerAmount" [class.is-invalid]="form.controls.offerAmount.touched && form.controls.offerAmount.invalid"><small class="text-muted">{{ form.controls.offerAmount.value | money }}. Listed at {{ property.price | money }}.</small><ep-field-error [control]="form.controls.offerAmount" label="Offer"></ep-field-error></div>
+      <div class="form-group"><label for="r-move">Move-in date <span class="optional">optional</span></label><input id="r-move" type="date" class="form-control" [min]="minDate.slice(0, 10)" formControlName="moveInDate" [class.is-invalid]="form.controls.moveInDate.touched && form.controls.moveInDate.invalid"><ep-field-error [control]="form.controls.moveInDate" label="Move-in date"></ep-field-error></div>
+    </ng-container>
+    <div class="form-group" *ngIf="kind !== 'enquiry'"><label for="r-note">Note <span class="optional">optional</span></label><textarea id="r-note" rows="3" class="form-control" formControlName="note"></textarea><ep-field-error [control]="form.controls.note" label="Note"></ep-field-error></div>
+    <footer class="form-actions"><button type="button" class="btn btn-light" (click)="closed.emit()">Cancel</button><button class="btn btn-primary" [disabled]="saving">{{ saving ? 'Sending…' : copy.action }}</button></footer>
+  </form>
+</ep-modal>

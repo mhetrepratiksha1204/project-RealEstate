@@ -1,0 +1,25 @@
+<article class="property-card">
+  <div class="property-photo">
+    <a [routerLink]="link" tabindex="-1" aria-hidden="true"><img [src]="property.images | photo" alt="" loading="lazy"></a>
+    <span class="photo-tag">For {{ property.listingType | label | lowercase }}</span>
+    <button *ngIf="buyer" type="button" class="save-btn" [class.saved]="(saved$ | async)?.has(property.id)"
+      [attr.aria-pressed]="(saved$ | async)?.has(property.id)" [attr.aria-label]="'Save ' + property.title" (click)="toggleSaved()">
+      <i class="fa-heart" [ngClass]="(saved$ | async)?.has(property.id) ? 'fa-solid' : 'fa-regular'"></i>
+    </button>
+  </div>
+  <div class="property-body">
+    <p class="property-price">{{ property.price | money: property.listingType }}</p>
+    <h3><a [routerLink]="link">{{ property.title }}</a></h3>
+    <p class="text-muted mb-0">{{ property.address | place }}</p>
+    <ul class="facts">
+      <li *ngIf="property.bedrooms"><i class="fa-solid fa-bed" aria-hidden="true"></i>{{ property.bedrooms }} bed</li>
+      <li *ngIf="property.bathrooms"><i class="fa-solid fa-bath" aria-hidden="true"></i>{{ property.bathrooms }} bath</li>
+      <li><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i>{{ property.areaSqft | number }} sq ft</li>
+    </ul>
+    <footer *ngIf="buyer">
+      <label class="check"><input type="checkbox" [checked]="(compared$ | async)?.includes(property.id)" (change)="toggleCompare($event)"> Compare</label>
+      <a [routerLink]="link" class="btn btn-sm btn-outline-primary">View details</a>
+    </footer>
+    <footer *ngIf="!buyer"><ep-status [value]="property.approvalStatus"></ep-status><span class="text-muted">{{ property.views | number }} views</span></footer>
+  </div>
+</article>

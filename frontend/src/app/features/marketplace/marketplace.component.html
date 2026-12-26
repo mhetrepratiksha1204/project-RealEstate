@@ -1,0 +1,31 @@
+<ep-page-header heading="Browse properties" [description]="loading ? '' : meta.total + (meta.total === 1 ? ' property matches' : ' properties match')">
+  <label class="inline-select">Sort by
+    <select class="custom-select" [value]="filters['sort'] ?? 'newest'" (change)="pick('sort', $event)"><option value="newest">Newest</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option><option value="area">Largest</option><option value="popular">Most viewed</option></select>
+  </label>
+  <button type="button" class="btn btn-light d-lg-none" [attr.aria-expanded]="showFilters" (click)="showFilters = !showFilters">Filters<ng-container *ngIf="activeCount"> ({{ activeCount }})</ng-container></button>
+</ep-page-header>
+<div class="market">
+  <form class="panel market-filters" [class.open]="showFilters" [formGroup]="form" aria-label="Filters">
+    <div class="panel-head"><h2>Filters</h2><button type="button" class="btn btn-link btn-sm" *ngIf="activeCount" (click)="clear()">Clear all</button></div>
+    <div class="form-group"><label for="f-q">Keyword</label><input id="f-q" type="search" class="form-control" formControlName="q" placeholder="Title, city or locality"></div>
+    <div class="form-group"><label for="f-type">Looking to</label><select id="f-type" class="custom-select" formControlName="listingType"><option value="">Buy or rent</option><option value="SALE">Buy</option><option value="RENT">Rent</option></select></div>
+    <div class="form-group"><label for="f-city">City</label><select id="f-city" class="custom-select" formControlName="city"><option value="">Any city</option><option *ngFor="let c of options.cities" [value]="c">{{ c }}</option></select></div>
+    <div class="form-group"><label for="f-cat">Property type</label><select id="f-cat" class="custom-select" formControlName="category"><option value="">Any type</option><option *ngFor="let c of options.categories" [value]="c.id">{{ c.name }}</option></select></div>
+    <fieldset class="form-group"><legend>Budget (₹)</legend>
+      <div class="range"><input type="number" min="0" class="form-control" formControlName="minPrice" placeholder="Min" aria-label="Minimum price" [class.is-invalid]="form.hasError('range')"><input type="number" min="0" class="form-control" formControlName="maxPrice" placeholder="Max" aria-label="Maximum price" [class.is-invalid]="form.hasError('range')"></div>
+      <small class="field-error" role="alert" *ngIf="form.hasError('range')">Minimum is above maximum</small>
+    </fieldset>
+    <div class="form-group"><label for="f-bed">Bedrooms</label><select id="f-bed" class="custom-select" formControlName="bedrooms"><option value="">Any</option><option *ngFor="let n of ['1', '2', '3', '4', '5']" [value]="n">{{ n }} or more</option></select></div>
+    <div class="form-group"><label for="f-furn">Furnishing</label><select id="f-furn" class="custom-select" formControlName="furnishing"><option value="">Any</option><option *ngFor="let f of furnishing" [value]="f">{{ f | label }}</option></select></div>
+    <div class="form-group"><label for="f-av">Listing status</label><select id="f-av" class="custom-select" formControlName="availability"><option value="">Available</option><option value="RESERVED">Reserved</option><option value="SOLD">Sold</option><option value="RENTED">Rented</option></select></div>
+    <fieldset *ngIf="options.amenities.length"><legend>Amenities</legend><label class="check" *ngFor="let a of options.amenities"><input type="checkbox" [checked]="hasAmenity(a)" (change)="toggleAmenity(a)"> {{ a }}</label></fieldset>
+  </form>
+  <div class="market-results">
+    <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-magnifying-glass" emptyTitle="No properties match" emptyText="Widen your budget or remove a filter." (retry)="reload()">
+      <button empty-action type="button" class="btn btn-outline-primary" (click)="clear()">Clear filters</button>
+      <div class="property-grid"><ep-property-card *ngFor="let p of items" [property]="p" [buyer]="true" [link]="['/buyer/marketplace', p.id]"></ep-property-card></div>
+      <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+    </ep-state>
+  </div>
+</div>
+<div class="compare-bar" *ngIf="(compared$ | async)?.length as count"><span>{{ count }} selected to compare</span><button type="button" class="btn btn-sm btn-link" (click)="clearCompare()">Clear</button><a routerLink="/buyer/compare" class="btn btn-sm btn-primary">Compare</a></div>

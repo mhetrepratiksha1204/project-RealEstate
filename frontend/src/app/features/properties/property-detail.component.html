@@ -1,0 +1,65 @@
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <ng-container *ngIf="property as p">
+    <ep-page-header [heading]="p.title" [description]="p.address.line + ', ' + p.address.city + ', ' + p.address.state + ' ' + p.address.pincode">
+      <a class="btn btn-light" *ngIf="canWrite && p.availability === 'AVAILABLE'" [routerLink]="auth.home + '/properties/' + p.id + '/edit'">Edit</a>
+      <button type="button" class="btn btn-light" *ngIf="canWrite" [disabled]="busy" (click)="remove()">Delete</button>
+      <button type="button" class="btn btn-primary" *ngIf="canSubmit" [disabled]="busy || !p.images.length" (click)="submit()">Submit for approval</button>
+      <ng-container *ngIf="p.approvalStatus === 'PENDING' && auth.can('properties:review')">
+        <button type="button" class="btn btn-outline-danger" [disabled]="busy" (click)="reject()">Reject</button>
+        <button type="button" class="btn btn-primary" [disabled]="busy" (click)="approve()">Approve</button>
+      </ng-container>
+    </ep-page-header>
+
+    <div class="alert alert-danger" *ngIf="p.approvalStatus === 'REJECTED'"><strong>Rejected:</strong> {{ p.rejectionReason }}</div>
+    <div class="alert alert-info" *ngIf="canSubmit && !p.images.length">Add at least one photo to submit this listing for approval.</div>
+
+    <div class="row">
+      <div class="col-lg-8">
+        <section class="panel mb-4">
+          <div class="panel-head"><h2>Photos</h2>
+            <ng-container *ngIf="canWrite && p.images.length < 12">
+              <input #fileInput type="file" class="sr-only" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" multiple (change)="upload($event)">
+              <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="busy" (click)="fileInput.click()"><i class="fa-solid fa-upload" aria-hidden="true"></i> Upload photos</button>
+            </ng-container>
+          </div>
+          <div class="photo-grid" *ngIf="p.images.length; else noPhotos">
+            <figure *ngFor="let image of p.images; let i = index">
+              <img [src]="image.url | fileUrl" [alt]="'Photo ' + (i + 1) + ' of ' + p.title">
+              <figcaption *ngIf="image.isCover">Cover</figcaption>
+              <div *ngIf="canWrite" class="photo-actions">
+                <button type="button" class="btn btn-sm btn-light" *ngIf="!image.isCover" [disabled]="busy" (click)="setCover(image)">Make cover</button>
+                <button type="button" class="btn btn-sm btn-light" [disabled]="busy" [attr.aria-label]="'Delete photo ' + (i + 1)" (click)="removeImage(image)"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+            </figure>
+          </div>
+          <ng-template #noPhotos><p class="text-muted mb-0">No photos yet. JPG, PNG or WebP, up to 5 MB each.</p></ng-template>
+        </section>
+        <section class="panel mb-4"><h2>Description</h2><p class="prose">{{ p.description }}</p>
+          <div class="chips static" *ngIf="p.amenities.length"><span *ngFor="let a of p.amenities">{{ a }}</span></div>
+        </section>
+      </div>
+      <div class="col-lg-4">
+        <section class="panel mb-4">
+          <p class="property-price">{{ p.price | money: p.listingType }}</p>
+          <div class="mb-3"><ep-status [value]="p.approvalStatus"></ep-status> <ep-status *ngIf="p.approvalStatus === 'APPROVED'" [value]="p.availability"></ep-status></div>
+          <dl class="spec">
+            <div><dt>Category</dt><dd>{{ p.category.name }}</dd></div>
+            <div><dt>Area</dt><dd>{{ p.areaSqft | number }} sq ft</dd></div>
+            <div *ngIf="p.category.isResidential"><dt>Bedrooms</dt><dd>{{ p.bedrooms }}</dd></div>
+            <div *ngIf="p.category.isResidential"><dt>Bathrooms</dt><dd>{{ p.bathrooms }}</dd></div>
+            <div><dt>Furnishing</dt><dd>{{ p.furnishing | label }}</dd></div>
+            <div *ngFor="let h of p.highlights"><dt>{{ h.label }}</dt><dd>{{ h.value }}</dd></div>
+            <div><dt>Views</dt><dd>{{ p.views | number }}</dd></div>
+          </dl>
+        </section>
+        <section class="panel mb-4">
+          <h2>People</h2>
+          <div class="contact" *ngIf="p.owner as o"><span class="avatar">{{ o.name.charAt(0) }}</span><div><strong>{{ o.name }}</strong><small>Owner</small><a [href]="'mailto:' + o.email">{{ o.email }}</a></div></div>
+          <div class="contact" *ngIf="p.agent as a"><span class="avatar">{{ a.name.charAt(0) }}</span><div><strong>{{ a.name }}</strong><small>Agent</small><a [href]="'mailto:' + a.email">{{ a.email }}</a></div></div>
+          <p class="text-muted" *ngIf="!p.agent">No agent assigned.</p>
+          <button type="button" class="btn btn-sm btn-outline-primary" *epCan="'leads:assign'" [disabled]="busy" (click)="assign()">{{ p.agent ? 'Change agent' : 'Assign agent' }}</button>
+        </section>
+      </div>
+    </div>
+  </ng-container>
+</ep-state>

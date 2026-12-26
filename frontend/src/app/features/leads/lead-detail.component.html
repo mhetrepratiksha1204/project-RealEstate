@@ -1,0 +1,53 @@
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <ng-container *ngIf="data">
+    <ng-container *ngIf="data.lead as lead">
+      <ep-page-header [heading]="auth.role === 'BUYER' ? lead.property.title : lead.buyer.name" [description]="'Received ' + (lead.createdAt | date: 'd MMMM y, h:mm a')">
+        <ep-status [value]="lead.stage"></ep-status>
+        <label class="inline-select" *ngIf="canManage && lead.stage !== 'CONVERTED'">Stage
+          <select class="custom-select" [value]="lead.stage" [disabled]="busy" (change)="changeStage($event)"><option *ngFor="let s of stages" [value]="s" [selected]="s === lead.stage">{{ s | label }}</option></select>
+        </label>
+      </ep-page-header>
+      <div class="alert alert-warning" *ngIf="lead.stage === 'LOST' && lead.lostReason"><strong>Lost:</strong> {{ lead.lostReason }}</div>
+      <div class="row">
+        <div class="col-lg-8">
+          <section class="panel mb-4"><h2>Enquiry</h2><p class="prose mb-0">{{ lead.message }}</p></section>
+          <section class="panel mb-4" *ngIf="canManage">
+            <h2>Follow-ups</h2>
+            <form [formGroup]="form" (ngSubmit)="addFollowUp()" class="log-form" *ngIf="!isClosed" novalidate>
+              <div class="form-row">
+                <div class="form-group col-sm-5"><label for="l-type">Type</label><select id="l-type" class="custom-select" formControlName="type"><option *ngFor="let t of types" [value]="t">{{ t | label }}</option></select></div>
+                <div class="form-group col-sm-7"><label for="l-due">Remind me <span class="optional">leave empty to log something done</span></label><input id="l-due" type="datetime-local" class="form-control" [min]="minDate" formControlName="dueAt" [class.is-invalid]="form.controls.dueAt.touched && form.controls.dueAt.invalid"><ep-field-error [control]="form.controls.dueAt" label="Reminder"></ep-field-error></div>
+              </div>
+              <div class="form-group"><label for="l-notes">Notes</label><textarea id="l-notes" rows="2" class="form-control" formControlName="notes" [class.is-invalid]="form.controls.notes.touched && form.controls.notes.invalid"></textarea><ep-field-error [control]="form.controls.notes" label="Notes"></ep-field-error></div>
+              <button class="btn btn-primary btn-sm" [disabled]="busy">{{ form.controls.dueAt.value ? 'Set reminder' : 'Add to log' }}</button>
+            </form>
+            <ul class="rows" *ngIf="data.followUps.length; else noLog">
+              <li *ngFor="let f of data.followUps">
+                <i class="row-icon fa-solid" [ngClass]="{ CALL: 'fa-phone', EMAIL: 'fa-envelope', MEETING: 'fa-handshake', NOTE: 'fa-note-sticky' }[f.type]" aria-hidden="true"></i>
+                <div><strong>{{ f.type | label }}</strong><span>{{ f.notes }}</span>
+                  <span [class.text-danger]="isOverdue(f)">{{ f.agent.name }} · <ng-container *ngIf="f.completedAt; else open">Done {{ f.completedAt | date: 'd MMM, h:mm a' }}</ng-container><ng-template #open>{{ f.dueAt ? (isOverdue(f) ? 'Overdue since ' : 'Due ') + (f.dueAt | date: 'd MMM, h:mm a') : (f.createdAt | date: 'd MMM, h:mm a') }}</ng-template></span></div>
+                <button type="button" class="btn btn-sm btn-light" *ngIf="f.dueAt && !f.completedAt" [disabled]="busy" (click)="complete(f)">Mark done</button>
+              </li>
+            </ul>
+            <ng-template #noLog><p class="text-muted mb-0">No calls or notes yet.</p></ng-template>
+          </section>
+          <section class="panel mb-4" *ngIf="data.visits.length || data.bookings.length"><h2>Visits and bookings</h2><ul class="rows">
+            <li *ngFor="let v of data.visits"><i class="row-icon fa-solid fa-calendar-days" aria-hidden="true"></i><div><strong>Site visit</strong><span>{{ v.scheduledAt | date: 'EEE d MMM, h:mm a' }}</span></div><ep-status [value]="v.status"></ep-status></li>
+            <li *ngFor="let b of data.bookings"><i class="row-icon fa-solid fa-file-signature" aria-hidden="true"></i><div><strong>{{ b.reference }}</strong><span>Offer {{ b.offerAmount | money }}</span></div><ep-status [value]="b.status"></ep-status></li>
+          </ul></section>
+        </div>
+        <div class="col-lg-4">
+          <section class="panel mb-4"><h2>Property</h2><img class="side-photo" [src]="lead.property.images | photo" alt=""><strong>{{ lead.property.title }}</strong><p class="text-muted mb-0">{{ lead.property.address | place }} · {{ lead.property.price | money: lead.property.listingType }}</p>
+            <a *ngIf="auth.role === 'BUYER'" [routerLink]="['/buyer/marketplace', lead.property.id]">View property</a></section>
+          <section class="panel mb-4"><h2>People</h2>
+            <div class="contact" *ngIf="auth.role !== 'BUYER'"><span class="avatar">{{ lead.buyer.name.charAt(0) }}</span><div><strong>{{ lead.buyer.name }}</strong><small>Buyer</small><a *ngIf="lead.phone || lead.buyer.phone as phone" [href]="'tel:' + phone">{{ phone }}</a><a [href]="'mailto:' + lead.buyer.email">{{ lead.buyer.email }}</a></div></div>
+            <div class="contact" *ngIf="lead.agent as a"><span class="avatar">{{ a.name.charAt(0) }}</span><div><strong>{{ a.name }}</strong><small>Agent</small><a *ngIf="a.phone" [href]="'tel:' + a.phone">{{ a.phone }}</a><a [href]="'mailto:' + a.email">{{ a.email }}</a></div></div>
+            <p class="text-muted" *ngIf="!lead.agent">No agent assigned yet.</p>
+            <ng-container *epCan="'leads:assign'"><button type="button" class="btn btn-sm btn-outline-primary" *ngIf="!isClosed" [disabled]="busy" (click)="assign()">{{ lead.agent ? 'Change agent' : 'Assign agent' }}</button></ng-container>
+          </section>
+          <section class="panel mb-4"><h2>History</h2><ol class="timeline"><li *ngFor="let h of lead.history"><strong>{{ h.stage | label }}</strong><span>{{ h.at | date: 'd MMM y' }}<ng-container *ngIf="h.by"> · {{ h.by.name }}</ng-container></span></li></ol></section>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</ep-state>

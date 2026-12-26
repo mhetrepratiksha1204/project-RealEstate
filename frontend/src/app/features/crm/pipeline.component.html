@@ -1,0 +1,18 @@
+<ep-page-header heading="CRM pipeline" description="Drag a lead to its next stage. Leads convert on their own when a booking is confirmed."></ep-page-header>
+<ep-state [loading]="loading" [error]="error" (retry)="load()">
+  <div class="board" tabindex="0" role="region" aria-label="Pipeline board">
+    <section *ngFor="let col of columns" class="board-col" [class.over]="over === col.stage" (dragover)="dragOver($event, col.stage)" (dragleave)="over = null" (drop)="drop($event, col.stage)">
+      <h2>{{ col.stage | label }}<span>{{ col.total }}</span></h2>
+      <article *ngFor="let lead of col.leads" [attr.draggable]="lead.stage !== 'CONVERTED'" (dragstart)="dragged = lead" (dragend)="dragged = null; over = null">
+        <a [routerLink]="auth.home + '/leads/' + lead.id">{{ lead.buyer.name }}</a>
+        <p>{{ lead.property.title }}</p>
+        <p class="board-price">{{ lead.property.price | money: lead.property.listingType }}</p>
+        <footer><span>{{ lead.agent?.name || 'No agent' }}</span>
+          <select *ngIf="lead.stage !== 'CONVERTED'" [attr.aria-label]="'Stage for ' + lead.buyer.name" (change)="pick(lead, $event)"><option *ngFor="let s of stages" [value]="s" [selected]="s === lead.stage">{{ s | label }}</option></select>
+        </footer>
+      </article>
+      <p class="board-more" *ngIf="col.total > col.leads.length"><a [routerLink]="auth.home + '/leads'" [queryParams]="{ stage: col.stage }">See all {{ col.total }}</a></p>
+      <p class="board-empty" *ngIf="!col.leads.length">No leads</p>
+    </section>
+  </div>
+</ep-state>

@@ -1,0 +1,30 @@
+<ep-page-header heading="Site visits" [description]="canManage ? 'Confirm, move or close visits that buyers request.' : 'Visits planned and completed.'"></ep-page-header>
+<section class="panel panel-table">
+  <div class="filters"><select class="custom-select" aria-label="Status" [value]="filters['status'] ?? ''" (change)="pick('status', $event)"><option value="">Any status</option><option *ngFor="let s of statuses" [value]="s">{{ s | label }}</option></select></div>
+  <ep-state [loading]="loading" [error]="error" [empty]="!items.length" icon="fa-calendar-days" emptyTitle="No visits" [emptyText]="auth.role === 'BUYER' ? 'Open a property and choose Schedule a visit.' : 'Visit requests from buyers appear here.'" (retry)="reload()">
+    <table class="ep-table">
+      <thead><tr><th>Date and time</th><th>Property</th><th>{{ auth.role === 'BUYER' ? 'Agent' : 'Buyer' }}</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><tr *ngFor="let v of items">
+        <td data-label="Date and time"><div class="cell-main"><strong>{{ v.scheduledAt | date: 'EEE d MMM y' }}</strong><span>{{ v.scheduledAt | date: 'h:mm a' }}</span></div></td>
+        <td data-label="Property"><div class="cell-main"><strong>{{ v.property.title }}</strong><span>{{ v.buyerNote || (v.property.address | place) }}</span></div></td>
+        <td [attr.data-label]="auth.role === 'BUYER' ? 'Agent' : 'Buyer'"><div class="cell-main" *ngIf="auth.role === 'BUYER' ? v.agent : v.buyer as person; else none"><strong>{{ person.name }}</strong><span>{{ person.phone || person.email }}</span></div><ng-template #none>Not assigned</ng-template></td>
+        <td data-label="Status"><ep-status [value]="v.status"></ep-status></td>
+        <td class="actions"><ng-container *ngIf="isOpen(v)">
+          <ng-container *ngIf="canManage">
+            <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status !== 'CONFIRMED' && !isPast(v)" (click)="confirm(v)">Confirm</button>
+            <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status !== 'REQUESTED' && isPast(v)" (click)="complete(v)">Mark completed</button>
+            <button type="button" class="btn btn-sm btn-light" (click)="openReschedule(v)">Reschedule</button>
+          </ng-container>
+          <button type="button" class="btn btn-sm btn-light" *ngIf="canCancel" (click)="cancel(v)">Cancel</button>
+        </ng-container></td>
+      </tr></tbody>
+    </table>
+    <ep-pagination [meta]="meta" (change)="goTo($event)"></ep-pagination>
+  </ep-state>
+</section>
+<ep-modal *ngIf="rescheduling" heading="Reschedule visit" (closed)="rescheduling = null">
+  <form [formGroup]="form" (ngSubmit)="reschedule()" novalidate>
+    <div class="form-group"><label for="v-date">New date and time</label><input id="v-date" type="datetime-local" class="form-control" [min]="minDate" formControlName="scheduledAt" [class.is-invalid]="form.controls.scheduledAt.touched && form.controls.scheduledAt.invalid"><ep-field-error [control]="form.controls.scheduledAt" label="Date and time"></ep-field-error></div>
+    <footer class="form-actions"><button type="button" class="btn btn-light" (click)="rescheduling = null">Keep as is</button><button class="btn btn-primary">Reschedule</button></footer>
+  </form>
+</ep-modal>
