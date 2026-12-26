@@ -24,6 +24,7 @@ const MaintenanceRequest = require('../src/models/MaintenanceRequest');
 const Document = require('../src/models/Document');
 const Review = require('../src/models/Review');
 const Counter = require('../src/models/Counter');
+const files = require('../src/utils/files');
 const billing = require('../src/services/billing.service');
 const { addMonths } = require('../src/utils/dates');
 const { PRIVATE_DIR } = require('../src/middlewares/upload.middleware');
@@ -109,6 +110,7 @@ async function main() {
     for (const [n, image] of images.entries()) {
       const file = `seed-${property.id}-${n}.jpg`;
       await fs.copyFile(path.join(__dirname, 'seed-images', `${String(image).padStart(2, '0')}.jpg`), path.join(UPLOAD_DIR, file));
+      await files.save(UPLOAD_DIR, file);
       await PropertyImage.create({ property: property.id, url: `/uploads/${file}`, isCover: n === 0, uploadedBy: u[owner] });
     }
     p.push(property);

@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
+const path = require('path');
 const { call, ok, publish, uid, token, PASSWORD, PHOTO, HOUR } = require('../test-support/setup');
 const ensureRoles = require('../src/config/bootstrap');
 const { PRIVATE_DIR } = require('../src/middlewares/upload.middleware');
@@ -134,6 +135,7 @@ test('documents stay private unless shared', async () => {
     return file ? req.attach('file', file, options) : req;
   };
   const count = () => fs.readdirSync(PRIVATE_DIR).length;
+  const cached = new Set(fs.readdirSync(PRIVATE_DIR));
   const start = count();
   const own = await ok(send('buyer', { title: 'My ID card', type: 'IDENTITY', rental: rental.id }), 201);
   const shared = await ok(send('buyer', { title: 'Signed agreement', type: 'AGREEMENT', rental: rental.id, shared: 'true' }), 201);
@@ -148,7 +150,9 @@ test('documents stay private unless shared', async () => {
   assert.equal((await call('seller', 'get', `/documents/${own.id}/file`)).status, 404);
   assert.equal((await call('buyer2', 'get', `/documents/${shared.id}/file`)).status, 404);
   assert.equal((await call(null, 'get', `/documents/${shared.id}/file`)).status, 401);
+  fs.readdirSync(PRIVATE_DIR).forEach((name) => cached.has(name) || fs.rmSync(path.join(PRIVATE_DIR, name))); // the host wipes its disk
   const file = await call('seller', 'get', `/documents/${shared.id}/file`);
+  assert.equal(file.body.length ?? file.text.length, fs.statSync(PHOTO).size);
   assert.equal(file.status, 200);
   assert.match(file.headers['content-disposition'], /^attachment/);
   assert.equal((await call('seller', 'delete', `/documents/${shared.id}`)).status, 404);

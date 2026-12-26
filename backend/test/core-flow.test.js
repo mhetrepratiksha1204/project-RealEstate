@@ -62,6 +62,13 @@ test('listing: draft, photos, rejection, approval, and re-review on edit', async
   const withPhotos = await ok(call('seller', 'post', `/properties/${p.id}/images`).attach('images', PHOTO).attach('images', PHOTO), 201);
   uploaded.push(...withPhotos.images.map((i) => i.url));
   const second = withPhotos.images.find((i) => !i.isCover);
+  // A host that wipes its disk must not lose photos.
+  const web = require('supertest')(require('../src/app'));
+  fs.rmSync(path.join(UPLOAD_DIR, path.basename(second.url)));
+  const photo = await web.get(second.url);
+  assert.equal(photo.status, 200);
+  assert.equal(photo.body.length, fs.statSync(PHOTO).size);
+  assert.equal((await web.get('/uploads/missing.jpg')).status, 404);
   const recovered = await ok(call('seller', 'patch', `/properties/${p.id}/images/${second.id}/cover`));
   assert.deepEqual(recovered.images.map((i) => [i.id === second.id, i.isCover]), [[true, true], [false, false]]);
   await ok(call('seller', 'post', `/properties/${p.id}/submit`));
@@ -77,6 +84,7 @@ test('listing: draft, photos, rejection, approval, and re-review on edit', async
   assert.equal(edited.approvalStatus, 'PENDING');
   await ok(call('seller', 'delete', `/properties/${p.id}`));
   assert.equal(fs.existsSync(path.join(UPLOAD_DIR, path.basename(second.url))), false);
+  assert.equal((await web.get(second.url)).status, 404, 'deleted photos are gone from the database too');
 });
 
 test('marketplace search filters', async () => {

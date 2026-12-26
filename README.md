@@ -46,7 +46,7 @@ Rules worth knowing:
 - Rental commission is the agent's rate applied to twelve months of rent.
 - Rent is due each month on the day the agreement started. Its invoice is raised seven days before.
 - The API process checks every five minutes for rent to invoice, follow-ups due, overdue invoices and agreements about to end.
-- Uploaded documents are stored in `backend/private` and only served to people allowed to see them.
+- Uploaded documents are only served to people allowed to see them.
 - A valuation is the median asking price per square foot of similar listings. It needs at least three.
 - Reports group months by `REPORT_TIMEZONE` in `backend/.env` (default `Asia/Kolkata`).
 - Role permissions live in the database and are checked on every request. Records are also limited to the people involved.
@@ -65,6 +65,17 @@ frontend/src/app
 
 ## Status
 
-All planned modules are built. The app has not been deployed. Before hosting it, set a new `JWT_SECRET`, point `MONGODB_URI` at a real database, and keep `backend/uploads` and `backend/private` on storage that survives restarts.
+All planned modules are built.
+
+## Deploy
+
+The web app and the API are hosted separately: Vercel serves only the Angular files.
+
+1. **Database:** create a MongoDB Atlas cluster, allow access from any IP address, and copy its connection string with `/estatepro` as the database name.
+2. **API:** in Render choose New > Blueprint, pick this repository (it reads `render.yaml`) and paste the connection string as `MONGODB_URI`.
+3. **Demo data:** from your own computer, run `npm run seed` in `backend` with `MONGODB_URI` and `SEED_PASSWORD` set for the hosted database.
+4. **Web app:** put the Render address in `apiBase` in `frontend/src/environments/environment.prod.ts` and push. If the site's address changes, update `CLIENT_ORIGIN` in Render.
+
+Uploaded files are stored in MongoDB; the server's disk is only a cache.
 
 Stock photos in `backend/scripts/seed-images` come from Unsplash.

@@ -4,6 +4,7 @@ const fsSync = require('fs');
 const path = require('path');
 const multer = require('multer');
 const ApiError = require('../utils/ApiError');
+const stored = require('../utils/files');
 
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
 // Outside the public uploads folder: only the authenticated download route reads it.
@@ -22,7 +23,7 @@ const upload = multer({
 });
 
 const removeFiles = (names) =>
-  Promise.all(names.map((name) => fs.unlink(path.join(UPLOAD_DIR, path.basename(name))).catch(() => {})));
+  Promise.all(names.map((name) => stored.remove(UPLOAD_DIR, path.basename(name))));
 
 async function hasTrueType(file) {
   const handle = await fs.open(file.path);
@@ -47,6 +48,7 @@ async function verifyImages(req, _res, next) {
       await removeFiles(files.map((f) => f.filename));
       throw ApiError.badRequest('One of the files is not a valid image');
     }
+    await Promise.all(files.map((f) => stored.save(UPLOAD_DIR, f.filename)));
     next();
   } catch (err) {
     next(err);
@@ -67,9 +69,11 @@ async function verifyDocument(req, res, next) {
   const { file } = req;
   if (!file) return next(ApiError.badRequest('Choose a file'));
   // Whatever fails after this point, a rejected request leaves no file behind.
-  res.on('finish', () => res.statusCode >= 400 && fs.unlink(file.path).catch(() => {}));
+  res.on('finish', () => res.statusCode >= 400 && stored.remove(PRIVATE_DIR, file.filename).catch(() => {}));
   try {
-    return next((await hasTrueType(file)) ? undefined : ApiError.badRequest('The file is damaged or not the type it claims to be'));
+    if (!(await hasTrueType(file))) throw ApiError.badRequest('The file is damaged or not the type it claims to be');
+    await stored.save(PRIVATE_DIR, file.filename);
+    return next();
   } catch (err) {
     return next(err);
   }

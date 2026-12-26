@@ -1,10 +1,10 @@
 const path = require('path');
-const fs = require('fs/promises');
 const Document = require('../models/Document');
 const Rental = require('../models/Rental');
 const Property = require('../models/Property');
 const { ROLES, DOCUMENT_TYPES } = require('../constants');
 const ApiError = require('../utils/ApiError');
+const files = require('../utils/files');
 const { paginate, contains } = require('../utils/http');
 const { PRIVATE_DIR } = require('../middlewares/upload.middleware');
 const { scope, propertyScope } = require('./access');
@@ -53,13 +53,14 @@ async function create(user, { title, type, rental, property, shared }, file) {
 async function file(user, id) {
   const document = await Document.findOne({ $and: [{ _id: id }, await visibleTo(user)] }).select('+storedName');
   if (!document) throw ApiError.notFound('Document');
+  if (!(await files.restore(PRIVATE_DIR, document.storedName))) throw ApiError.notFound('File');
   return { path: path.join(PRIVATE_DIR, document.storedName), name: document.fileName };
 }
 
 async function remove(user, id) {
   const document = await Document.findOneAndDelete({ _id: id, ...(user.role.key !== ROLES.ADMIN && { uploadedBy: user._id }) }).select('+storedName');
   if (!document) throw ApiError.notFound('Document');
-  await fs.unlink(path.join(PRIVATE_DIR, document.storedName)).catch(() => {});
+  await files.remove(PRIVATE_DIR, document.storedName);
 }
 
 module.exports = { list, targets, create, file, remove };
