@@ -8,7 +8,7 @@ import { DialogService } from '../../core/services/dialog.service';
 import { PropertyService } from '../../core/services/property.service';
 import { UserService } from '../../core/services/user.service';
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Management view for admins, agents and sellers. Buyers use the marketplace page. */
 @Component({ selector: 'ep-property-detail', templateUrl: './property-detail.component.html' })
@@ -56,7 +56,7 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
     if (this.fileInput) this.fileInput.nativeElement.value = '';
     if (!files.length) return;
     if (files.some((f) => f.size > MAX_BYTES)) {
-      this.toastr.error('Each photo must be 5 MB or smaller');
+      this.toastr.error('Each photo must be 4 MB or smaller');
       return;
     }
     this.run(this.properties.uploadImages(this.id, files), files.length === 1 ? 'Photo added' : `${files.length} photos added`);

@@ -13,6 +13,8 @@ const UPLOAD_DIR = path.join(storageDir, 'uploads');
 const PRIVATE_DIR = path.join(storageDir, 'private');
 fsSync.mkdirSync(UPLOAD_DIR, { recursive: true });
 fsSync.mkdirSync(PRIVATE_DIR, { recursive: true });
+// Vercel refuses requests above 4.5 MB.
+const MAX_BYTES = 4 * 1024 * 1024;
 const EXTENSIONS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 
 const upload = multer({
@@ -20,7 +22,7 @@ const upload = multer({
     destination: UPLOAD_DIR,
     filename: (_req, file, cb) => cb(null, crypto.randomUUID() + EXTENSIONS[file.mimetype]),
   }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 8 },
+  limits: { fileSize: MAX_BYTES, files: 8 },
   fileFilter: (_req, file, cb) =>
     EXTENSIONS[file.mimetype] ? cb(null, true) : cb(ApiError.badRequest('Only JPG, PNG and WebP images are allowed')),
 });
@@ -64,7 +66,7 @@ const receiveDocument = multer({
     destination: PRIVATE_DIR,
     filename: (_req, file, cb) => cb(null, crypto.randomUUID() + DOCUMENT_EXTENSIONS[file.mimetype]),
   }),
-  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  limits: { fileSize: MAX_BYTES, files: 1 },
   fileFilter: (_req, file, cb) => (DOCUMENT_EXTENSIONS[file.mimetype] ? cb(null, true) : cb(ApiError.badRequest('Upload a PDF, JPG, PNG or WebP file'))),
 }).single('file');
 

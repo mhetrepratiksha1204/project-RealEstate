@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { spawnSync } = require('child_process');
+const { execFile, spawnSync } = require('child_process');
+const { promisify } = require('util');
 const path = require('path');
 const request = require('supertest');
 const { call, ok, token } = require('../test-support/setup');
@@ -58,6 +59,14 @@ test('unsafe production settings stop the API from starting', () => {
   const load = (env) => spawnSync(process.execPath, ['-e', "require('./src/config/env')"], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production', MONGODB_URI: 'x', ...env } });
   assert.match(load({ JWT_SECRET: 'short', CLIENT_ORIGIN: 'https://a.test' }).stderr, /at least 32 characters/);
   assert.equal(load({ JWT_SECRET: 'x'.repeat(40), CLIENT_ORIGIN: 'https://a.test/' }).status, 0);
+});
+
+test('the Vercel entry point explains missing settings, and serves the API once configured', async () => {
+  const { host, port } = require('mongoose').connection;
+  const script = "const s = require('http').createServer(require('./api')).listen(0, async () => { const u = 'http://127.0.0.1:' + s.address().port + '/api/health'; const r = await fetch(u, { headers: { Origin: 'https://project-real-estate-bice.vercel.app' } }); console.log(r.status, r.headers.get('access-control-allow-origin'), await r.text()); process.exit(); });";
+  const visit = (env) => promisify(execFile)(process.execPath, ['-e', script], { cwd: path.join(__dirname, '..'), env: { ...process.env, CLIENT_ORIGIN: '', ...env } }).then((r) => r.stdout);
+  assert.match(await visit({ MONGODB_URI: '', JWT_SECRET: '' }), /^503 https:\/\/project-real-estate-bice\.vercel\.app .*MONGODB_URI is missing; JWT_SECRET is missing/);
+  assert.match(await visit({ MONGODB_URI: `mongodb://${host}:${port}/vercel`, JWT_SECRET: 'x'.repeat(40) }), /^200 https:\/\/project-real-estate-bice\.vercel\.app .*"ok"/m);
 });
 
 // Last: it uses up this address's sign-in attempts.

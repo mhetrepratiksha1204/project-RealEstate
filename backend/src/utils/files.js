@@ -4,7 +4,7 @@ const { pipeline } = require('stream/promises');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
 
-// The database holds every uploaded file. The disk is only a cache, because hosts such as Render
+// The database holds every uploaded file. The disk is only a cache, because hosts such as Vercel
 // erase it on each restart.
 const bucket = () => new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'files' });
 const key = (dir, name) => `${path.basename(dir)}/${name}`;

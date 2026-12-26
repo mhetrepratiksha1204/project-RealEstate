@@ -1,1 +1,1 @@
-export const environment = { production: false, apiBase: 'http://project-real-estate-l23g.vercel.app' };
+export const environment = { production: false, apiBase: 'http://localhost:5000' };

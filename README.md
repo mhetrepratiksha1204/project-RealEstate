@@ -47,7 +47,7 @@ Rules worth knowing:
 - Cancelling a paid booking marks its payment as refunded. The owner returns the money outside the app.
 - Rental commission is the agent's rate applied to twelve months of rent.
 - Rent is due each month on the day the agreement started. Its invoice is raised seven days before.
-- The API process checks every five minutes for rent to invoice, follow-ups due, overdue invoices and agreements about to end.
+- The API checks every five minutes (on Vercel: when someone uses the site, at most every five minutes) for rent to invoice, follow-ups due, overdue invoices and agreements about to end.
 - Uploaded documents are only served to people allowed to see them.
 - A valuation is the median asking price per square foot of similar listings. It needs at least three.
 - Reports group months by `REPORT_TIMEZONE` in `backend/.env` (default `Asia/Kolkata`).
@@ -73,13 +73,13 @@ All planned modules are built.
 
 ## Deploy
 
-The web app and the API are hosted separately: Vercel serves only the Angular files.
+The web app and the API are two Vercel projects made from this repository.
 
 1. **Database:** create a MongoDB Atlas cluster, allow access from any IP address, and copy its connection string with `/estatepro` as the database name.
-2. **API:** in Render choose New > Blueprint, pick this repository (it reads `render.yaml`) and paste the connection string as `MONGODB_URI`.
+2. **API project:** Root Directory `backend`. Under Settings > Environment Variables add `MONGODB_URI` and `JWT_SECRET` (at least 32 random characters), then redeploy. `/api/health` answers `ok` when it works and names whatever is missing when it does not.
 3. **Demo data:** from your own computer, run `npm run seed` in `backend` with `MONGODB_URI` and `SEED_PASSWORD` set for the hosted database.
-4. **Web app:** in Vercel, set the Root Directory to `frontend` so it reads `frontend/vercel.json`. The API address is set in `frontend/src/environments/environment.prod.ts`. If Render gives the API a different address, change it there and in `frontend/vercel.json`. If the site's own address changes, update `CLIENT_ORIGIN` in Render.
+4. **Web app project:** Root Directory `frontend`. The API's address is set in `frontend/src/environments/environment.prod.ts` and `frontend/vercel.json`. If the web app's own address changes, set `CLIENT_ORIGIN` in the API project.
 
-Uploaded files are stored in MongoDB; the server's disk is only a cache.
+Uploaded files are stored in MongoDB; the server's disk is only a cache. Vercel accepts requests up to 4.5 MB, so files are limited to 4 MB.
 
 Stock photos in `backend/scripts/seed-images` come from Unsplash.

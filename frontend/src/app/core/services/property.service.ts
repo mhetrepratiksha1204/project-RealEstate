@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { concatMap, from, last, Observable } from 'rxjs';
 import { Category, Page, Property, Query } from '../models';
 import { ApiService } from './api.service';
 
@@ -19,10 +19,16 @@ export class PropertyService {
   }
   assignAgent(id: string, agent: string): Observable<Property> { return this.api.patch(`properties/${id}/agent`, { agent }); }
 
+  /** One request per photo: hosts limit how large a single request can be. */
   uploadImages(id: string, files: File[]): Observable<Property> {
-    const form = new FormData();
-    files.forEach((file) => form.append('images', file));
-    return this.api.post(`properties/${id}/images`, form);
+    return from(files).pipe(
+      concatMap((file) => {
+        const form = new FormData();
+        form.append('images', file);
+        return this.api.post<Property>(`properties/${id}/images`, form);
+      }),
+      last()
+    );
   }
   removeImage(id: string, imageId: string): Observable<Property> { return this.api.delete(`properties/${id}/images/${imageId}`); }
   setCover(id: string, imageId: string): Observable<Property> { return this.api.patch(`properties/${id}/images/${imageId}/cover`); }

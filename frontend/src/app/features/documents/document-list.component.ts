@@ -12,7 +12,7 @@ import { applyServerErrors, readyToSubmit } from '../../shared/helpers/forms';
 import { PagedList } from '../../shared/helpers/paged-list';
 import { notBlank } from '../../shared/validators';
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 
 @Component({ selector: 'ep-document-list', templateUrl: './document-list.component.html' })
 export class DocumentListComponent extends PagedList<AppDocument> {
@@ -48,7 +48,7 @@ export class DocumentListComponent extends PagedList<AppDocument> {
 
   choose(event: Event): void {
     this.file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    this.fileError = this.file && this.file.size > MAX_BYTES ? 'The file must be 10 MB or smaller' : '';
+    this.fileError = this.file && this.file.size > MAX_BYTES ? 'The file must be 4 MB or smaller' : '';
     if (this.file && !this.form.controls.title.value) this.form.controls.title.setValue(this.file.name.replace(/\.[^.]+$/, '').slice(0, 100));
   }
 
