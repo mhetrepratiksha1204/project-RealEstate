@@ -19,10 +19,9 @@ function normalise(err) {
 }
 
 // Express recognises error handlers by their four parameters.
-// eslint-disable-next-line no-unused-vars
-const errorHandler = (err, _req, res, _next) => {
+const errorHandler = (err, req, res, _next) => {
   const known = normalise(err);
-  if (!known) console.error(err);
+  if (!known) console.error(`${req.method} ${req.path} failed:`, err);
   const { status, message, errors } = known || { status: 500, message: 'Something went wrong on our side. Please try again' };
   res.status(status).json({ success: false, message, errors });
 };

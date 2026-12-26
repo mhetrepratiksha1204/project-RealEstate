@@ -15,7 +15,7 @@ app.set('trust proxy', env.trustProxy);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: env.clientOrigins }));
 app.use(express.json({ limit: '200kb' }));
-if (env.nodeEnv === 'development') app.use(morgan('dev'));
+if (env.nodeEnv !== 'test') app.use(morgan(env.nodeEnv === 'production' ? 'tiny' : 'dev'));
 
 app.use('/uploads/:name', (req, _res, next) => {
   if (!/^[\w-]+\.(jpg|png|webp)$/.test(req.params.name)) return next();

@@ -1,0 +1,17 @@
+{
+  "name": "estatepro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real estate marketplace, CRM and property management platform",
+  "scripts": {
+    "setup": "npm --prefix backend install && npm --prefix frontend install && npm --prefix e2e install",
+    "dev": "node scripts/dev.js",
+    "seed": "npm --prefix backend run seed --",
+    "test": "node scripts/verify.js",
+    "test:api": "npm --prefix backend test",
+    "test:web": "npm --prefix frontend test",
+    "test:e2e": "npm --prefix frontend run build:e2e && npm --prefix e2e test",
+    "build": "npm --prefix frontend run build"
+  },
+  "engines": { "node": ">=20.19" }
+}

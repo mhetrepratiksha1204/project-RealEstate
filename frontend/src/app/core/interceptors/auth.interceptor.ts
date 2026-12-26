@@ -23,7 +23,7 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((res: HttpErrorResponse) => {
         const error: AppError = {
           status: res.status,
-          message: res.status === 0 ? 'Cannot reach the server. Check that the API is running' : res.error?.message ?? 'Something went wrong',
+          message: res.status === 0 ? "Can't reach the server. Check your connection and try again" : res.error?.message ?? 'Something went wrong',
           errors: res.error?.errors,
         };
         if (res.status === 401 && !isCredentialForm) {

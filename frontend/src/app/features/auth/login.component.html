@@ -15,6 +15,7 @@
       <ep-field-error [control]="form.controls.password" label="Password"></ep-field-error>
     </div>
     <button class="btn btn-primary btn-block btn-lg" [disabled]="saving">{{ saving ? 'Signing in…' : 'Sign in' }}</button>
+    <ep-wait-hint [waiting]="saving"></ep-wait-hint>
   </form>
   <p class="mt-4 mb-0">New to EstatePro? <a routerLink="/auth/register">Create an account</a></p>
 </ep-auth-frame>

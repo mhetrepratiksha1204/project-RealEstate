@@ -6,9 +6,12 @@ const multer = require('multer');
 const ApiError = require('../utils/ApiError');
 const stored = require('../utils/files');
 
-const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
+const { storageDir } = require('../config/env');
+
+const UPLOAD_DIR = path.join(storageDir, 'uploads');
 // Outside the public uploads folder: only the authenticated download route reads it.
-const PRIVATE_DIR = path.join(__dirname, '..', '..', 'private');
+const PRIVATE_DIR = path.join(storageDir, 'private');
+fsSync.mkdirSync(UPLOAD_DIR, { recursive: true });
 fsSync.mkdirSync(PRIVATE_DIR, { recursive: true });
 const EXTENSIONS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 

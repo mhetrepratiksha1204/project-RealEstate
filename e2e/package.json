@@ -1,0 +1,16 @@
+{
+  "name": "estatepro-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser tests that drive the production build against a real API and database",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "estatepro": "file:..",
+    "playwright-core": "^1.50.0"
+  }
+}

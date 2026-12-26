@@ -36,6 +36,7 @@
       </div>
     </div>
     <button class="btn btn-primary btn-block btn-lg" [disabled]="saving">{{ saving ? 'Creating account…' : 'Create account' }}</button>
+    <ep-wait-hint [waiting]="saving"></ep-wait-hint>
   </form>
   <p class="mt-4 mb-0">Already registered? <a routerLink="/auth/login">Sign in</a></p>
 </ep-auth-frame>

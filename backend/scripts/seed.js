@@ -19,7 +19,6 @@ const Rental = require('../src/models/Rental');
 const Tenant = require('../src/models/Tenant');
 const Invoice = require('../src/models/Invoice');
 const Payment = require('../src/models/Payment');
-const Commission = require('../src/models/Commission');
 const MaintenanceRequest = require('../src/models/MaintenanceRequest');
 const Document = require('../src/models/Document');
 const Review = require('../src/models/Review');

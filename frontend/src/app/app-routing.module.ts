@@ -6,6 +6,7 @@ import { RoleGuard } from './core/guards/role.guard';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
 import { BuyerLayoutComponent } from './layouts/buyer-layout/buyer-layout.component';
+import { NotFoundComponent } from './shared/components/not-found.component';
 import { SellerLayoutComponent } from './layouts/seller-layout/seller-layout.component';
 
 const common: Routes = [
@@ -24,7 +25,7 @@ const sales: Routes = [
   { path: 'follow-ups', data: { title: 'Follow-ups' }, loadChildren: () => import('./features/follow-ups/follow-ups.module').then((m) => m.FollowUpsModule) },
 ];
 
-const rentals = (title: string): Route => ({ path: 'rentals', data: { title: title }, loadChildren: () => import('./features/rentals/rentals.module').then((m) => m.RentalsModule) });
+const rentals = (title: string): Route => ({ path: 'rentals', data: { title }, loadChildren: () => import('./features/rentals/rentals.module').then((m) => m.RentalsModule) });
 const upkeep: Routes = [
   { path: 'maintenance', data: { title: 'Maintenance' }, loadChildren: () => import('./features/maintenance/maintenance.module').then((m) => m.MaintenanceModule) },
   { path: 'documents', data: { title: 'Documents' }, loadChildren: () => import('./features/documents/documents.module').then((m) => m.DocumentsModule) },
@@ -41,6 +42,9 @@ const insight: Routes = [
 const tenants: Route = { path: 'tenants', data: { title: 'Tenants' }, loadChildren: () => import('./features/tenants/tenants.module').then((m) => m.TenantsModule) };
 const commissions: Route = { path: 'commissions', data: { title: 'Commissions' }, loadChildren: () => import('./features/commissions/commissions.module').then((m) => m.CommissionsModule) };
 
+/** Keeps the menu on screen when a signed-in user follows a bad link. Must come last. */
+const missing: Route = { path: '**', component: NotFoundComponent, data: { title: 'Page not found' } };
+
 const guards = [AuthGuard, RoleGuard];
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
@@ -52,9 +56,10 @@ const routes: Routes = [
       people('users', 'All users'), people('agents', 'Agents', 'AGENT'), people('buyers', 'Buyers', 'BUYER'), people('sellers', 'Sellers', 'SELLER'),
       { path: 'roles', data: { title: 'Roles' }, loadChildren: () => import('./features/roles/roles.module').then((m) => m.RolesModule) },
       { path: 'categories', data: { title: 'Categories' }, loadChildren: () => import('./features/categories/categories.module').then((m) => m.CategoriesModule) },
+      missing,
     ],
   },
-  { path: 'agent', component: AgentLayoutComponent, canActivate: guards, data: { role: 'AGENT' }, children: [...common, ...sales, properties('Properties'), leads('Leads'), rentals('Rentals'), ...upkeep, ...insight, commissions] },
+  { path: 'agent', component: AgentLayoutComponent, canActivate: guards, data: { role: 'AGENT' }, children: [...common, ...sales, properties('Properties'), leads('Leads'), rentals('Rentals'), ...upkeep, ...insight, commissions, missing] },
   {
     path: 'buyer', component: BuyerLayoutComponent, canActivate: guards, data: { role: 'BUYER' },
     children: [
@@ -62,10 +67,11 @@ const routes: Routes = [
       { path: 'marketplace', data: { title: 'Browse properties' }, loadChildren: () => import('./features/marketplace/marketplace.module').then((m) => m.MarketplaceModule) },
       { path: 'compare', data: { title: 'Compare' }, loadChildren: () => import('./features/comparison/comparison.module').then((m) => m.ComparisonModule) },
       { path: 'wishlist', data: { title: 'Wishlist' }, loadChildren: () => import('./features/wishlist/wishlist.module').then((m) => m.WishlistModule) },
+      missing,
     ],
   },
-  { path: 'seller', component: SellerLayoutComponent, canActivate: guards, data: { role: 'SELLER' }, children: [...common, properties('My properties'), leads('Interested buyers'), rentals('Rentals'), ...upkeep, ...money, ...insight, tenants] },
-  { path: '**', redirectTo: '' },
+  { path: 'seller', component: SellerLayoutComponent, canActivate: guards, data: { role: 'SELLER' }, children: [...common, properties('My properties'), leads('Interested buyers'), rentals('Rentals'), ...upkeep, ...money, ...insight, tenants, missing] },
+  { path: '**', component: NotFoundComponent, title: 'Page not found · EstatePro' },
 ];
 
 @NgModule({

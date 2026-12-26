@@ -1,7 +1,7 @@
 # Render Blueprint for the API. In Render: New > Blueprint > pick this repository.
 services:
   - type: web
-    name: estatepro-api
+    name: project-realestate-api
     runtime: node
     plan: free
     region: singapore

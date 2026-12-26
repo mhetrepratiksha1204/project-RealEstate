@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test --watch=false --code-coverage",
+    "build:e2e": "ng build --configuration production,e2e",
+    "lint": "ngc -p tsconfig.app.json --noEmit",
+    "test:watch": "ng test"
   },
   "private": true,
   "dependencies": {

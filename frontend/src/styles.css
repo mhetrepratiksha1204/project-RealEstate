@@ -403,3 +403,12 @@ td .row-icon { margin-right: 10px; }
   body, .container { min-width: 0 !important; }
   body { background: #fff; }
 }
+
+/* Start-up and missing pages */
+.boot { position: fixed; inset: 0; z-index: 2000; background: var(--bg, #f8fafc); display: flex; flex-direction: column; gap: 18px; align-items: center; justify-content: center; }
+.boot img { animation: boot 1.4s ease-in-out infinite alternate; }
+@keyframes boot { from { opacity: .45; } to { opacity: 1; } }
+.wait-hint { color: var(--muted); font-size: 14px; text-align: center; margin: 12px 0 0; }
+.not-found { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.not-found h1 { font-size: 26px; }
+@media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }

@@ -7,6 +7,8 @@ const path = require('path');
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret-that-is-only-used-here';
 process.env.MONGODB_URI = 'set-by-the-test';
+const storage = fs.mkdtempSync(path.join(require('os').tmpdir(), 'estatepro-test-'));
+process.env.STORAGE_DIR = storage;
 
 const request = require('supertest');
 const mongoose = require('mongoose');
@@ -15,7 +17,6 @@ const app = require('../src/app');
 const ensureRoles = require('../src/config/bootstrap');
 const users = require('../src/services/user.service');
 const PropertyCategory = require('../src/models/PropertyCategory');
-const { UPLOAD_DIR } = require('../src/middlewares/upload.middleware');
 
 const PASSWORD = 'Passw0rd!';
 const PHOTO = path.join(__dirname, '..', 'scripts', 'seed-images', '05.jpg');
@@ -61,9 +62,9 @@ before(async () => {
   }
 });
 after(async () => {
-  uploaded.forEach((u) => fs.rmSync(path.join(UPLOAD_DIR, path.basename(u)), { force: true }));
   await mongoose.disconnect();
   await mongo.stop();
+  fs.rmSync(storage, { recursive: true, force: true });
 });
 
 module.exports = { call, ok, listing, publish, token, uid, uploaded, refs, PASSWORD, PHOTO, HOUR };

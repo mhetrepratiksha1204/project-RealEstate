@@ -6,26 +6,28 @@ Real estate marketplace, CRM and property management platform with four roles: A
 
 ## Run it
 
-Needs Node 20.19 or later. Use three terminals.
+Needs Node 20.19 or later. From this folder:
 
 ```bash
-# 1. Database (skip if MONGODB_URI in backend/.env points at your own MongoDB or Atlas)
-cd backend && npm install
-npm run db            # real mongod, downloaded on first run, data kept in backend/.data
-
-# 2. API on http://localhost:5000
-cd backend
-cp .env.example .env  # first time only: set JWT_SECRET and SEED_PASSWORD
-npm run seed          # first time only: demo data (add `-- --reset` to erase and start over)
-npm run dev
-
-# 3. Web app on http://localhost:4200
-cd frontend && npm install && npm start
+npm run setup         # first time only: installs everything
+cp backend/.env.example backend/.env   # first time only: set JWT_SECRET and SEED_PASSWORD
+npm run dev           # starts the database, API and web app, then prints the address
+npm run seed          # first time only, in a second terminal while `npm run dev` runs: demo data
 ```
+
+Open http://localhost:4200. `npm run seed -- --reset` erases the data and starts over. The local database is a real MongoDB, downloaded on first use and kept in `backend/.data`; it is skipped when `MONGODB_URI` points somewhere else.
 
 Demo accounts are `admin@`, `agent@`, `seller@` and `buyer@estatepro.test`. They share the `SEED_PASSWORD` from `backend/.env`.
 
-Run the API tests with `cd backend && npm test`. They use their own temporary database.
+## Test it
+
+`npm test` runs every check. The browser tests need Google Chrome or Microsoft Edge. GitHub runs the same command on each push to `main`.
+
+| Command | Covers |
+| --- | --- |
+| `npm run test:api` | Business rules, permissions for each role, validation and uploads, on a throwaway database |
+| `npm run test:web` | Angular services, guards, pipes, validators and components |
+| `npm run test:e2e` | The production build in a real browser: a sale and a rental from start to finish, and every page for every role at four screen sizes |
 
 ## How the core flow works
 
@@ -55,12 +57,14 @@ Rules worth knowing:
 ## Layout
 
 ```
-backend/src    routes → middlewares → controllers → services → models
+backend/src    routes (one file per area) → middlewares → controllers → services → models
 frontend/src/app
   core/        guards, interceptor, API services, models, navigation
   shared/      components, pipes, directives, validators, PagedList base class
   layouts/     shared shell plus one layout per role
   features/    one lazy-loaded module per feature
+e2e/           browser tests and the server they run against
+scripts/       npm run dev and npm test
 ```
 
 ## Status
@@ -74,7 +78,7 @@ The web app and the API are hosted separately: Vercel serves only the Angular fi
 1. **Database:** create a MongoDB Atlas cluster, allow access from any IP address, and copy its connection string with `/estatepro` as the database name.
 2. **API:** in Render choose New > Blueprint, pick this repository (it reads `render.yaml`) and paste the connection string as `MONGODB_URI`.
 3. **Demo data:** from your own computer, run `npm run seed` in `backend` with `MONGODB_URI` and `SEED_PASSWORD` set for the hosted database.
-4. **Web app:** put the Render address in `apiBase` in `frontend/src/environments/environment.prod.ts` and push. If the site's address changes, update `CLIENT_ORIGIN` in Render.
+4. **Web app:** in Vercel, set the Root Directory to `frontend` so it reads `frontend/vercel.json`. The API address is set in `frontend/src/environments/environment.prod.ts`. If Render gives the API a different address, change it there and in `frontend/vercel.json`. If the site's own address changes, update `CLIENT_ORIGIN` in Render.
 
 Uploaded files are stored in MongoDB; the server's disk is only a cache.
 
