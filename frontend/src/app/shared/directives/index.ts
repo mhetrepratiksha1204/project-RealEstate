@@ -25,4 +25,22 @@ export class ClickOutsideDirective {
   }
 }
 
-export const DIRECTIVES = [CanDirective, ClickOutsideDirective];
+/** Phone fields accept only digits, whether typed or pasted. */
+@Directive({ selector: 'input[type=tel]' })
+export class PhoneInputDirective {
+  constructor(private host: ElementRef<HTMLInputElement>) {}
+
+  @HostListener('input')
+  onInput(): void {
+    const input = this.host.nativeElement;
+    const clean = (text: string) => text.replace(/\D/g, '');
+    const value = clean(input.value);
+    if (value === input.value) return;
+    const caret = clean(input.value.slice(0, input.selectionStart ?? undefined)).length;
+    input.value = value;
+    input.setSelectionRange(caret, caret);
+    input.dispatchEvent(new Event('input')); // the form control may already have read the old text
+  }
+}
+
+export const DIRECTIVES = [CanDirective, ClickOutsideDirective, PhoneInputDirective];
