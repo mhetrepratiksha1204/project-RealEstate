@@ -61,6 +61,13 @@ test('unsafe production settings stop the API from starting', () => {
   assert.equal(load({ JWT_SECRET: 'x'.repeat(40), CLIENT_ORIGIN: 'https://a.test/' }).status, 0);
 });
 
+test('a carelessly pasted database address still works', () => {
+  const read = (uri) => spawnSync(process.execPath, ['-p', "require('./src/config/env').mongoUri"], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, MONGODB_URI: uri } }).stdout.trim();
+  assert.equal(read(' "mongodb+srv://u:p@host.test" '), 'mongodb+srv://u:p@host.test/estatepro');
+  assert.equal(read('mongodb+srv://u:p@host.test/?w=majority'), 'mongodb+srv://u:p@host.test/estatepro?w=majority');
+  assert.equal(read('mongodb://a.test:1,b.test:2/other?w=1'), 'mongodb://a.test:1,b.test:2/other?w=1');
+});
+
 test('the Vercel entry point explains missing settings, and serves the API once configured', async () => {
   const { host, port } = require('mongoose').connection;
   const script = "const s = require('http').createServer(require('./api')).listen(0, async () => { const u = 'http://127.0.0.1:' + s.address().port + '/api/health'; const r = await fetch(u, { headers: { Origin: 'https://project-real-estate-bice.vercel.app' } }); console.log(r.status, r.headers.get('access-control-allow-origin'), await r.text()); process.exit(); });";
