@@ -73,14 +73,21 @@ All planned modules are built.
 
 ## Deploy
 
-The web app and the API are two Vercel projects made from this repository.
+The web app runs on Vercel, the API runs in Docker on Render, and the database is MongoDB Atlas. Each push to `main` updates the web app; a push that changes `backend/` also updates the API.
 
-1. **Database:** create a MongoDB Atlas cluster, allow access from any IP address, and copy its connection string with `/estatepro` as the database name.
-2. **API project:** Root Directory `backend`. Under Settings > Environment Variables add `MONGODB_URI` and `JWT_SECRET` (at least 32 random characters), then redeploy. `/api/health` answers `ok` when it works and names whatever is missing when it does not.
+| Part | Address |
+| --- | --- |
+| Web app | https://project-real-estate-bice.vercel.app |
+| API | https://project-realestate-api-sr5n.onrender.com |
+
+To set it up from the start:
+
+1. **Database:** create a MongoDB Atlas cluster, allow the API's network addresses to reach it, and copy its connection string with `/estatepro` as the database name.
+2. **API:** in Render choose New > Blueprint and pick this repository. `render.yaml` builds `backend/Dockerfile`; Render asks for `MONGODB_URI` and generates `JWT_SECRET`. `/api/health` answers `ok` when it works.
 3. **Demo data:** from your own computer, run `npm run seed` in `backend` with `MONGODB_URI` and `SEED_PASSWORD` set for the hosted database.
-4. **Web app project:** Root Directory `frontend`. The API's address is set in `frontend/src/environments/environment.prod.ts` and `frontend/vercel.json`. If the web app's own address changes, set `CLIENT_ORIGIN` in the API project.
+4. **Web app:** create a Vercel project with Root Directory `frontend`. Put the API's address in `frontend/src/environments/environment.prod.ts` and in both places in `frontend/vercel.json`. If the web app's own address changes, set `CLIENT_ORIGIN` on the API.
 
-**API in Docker instead of Vercel:** `backend/Dockerfile` builds the API, and `render.yaml` deploys it on Render (New > Blueprint > this repository; Render asks for `MONGODB_URI` and generates `JWT_SECRET`). Then put the Render address in `frontend/src/environments/environment.prod.ts` and in both places in `frontend/vercel.json`.
+The full project documentation is in `docs/REAL-ESTATE-Documentation.pdf`.
 
 Uploaded files are stored in MongoDB; the server's disk is only a cache. Vercel accepts requests up to 4.5 MB, so files are limited to 4 MB.
 
