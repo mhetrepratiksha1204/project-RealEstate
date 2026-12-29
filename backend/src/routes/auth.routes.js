@@ -4,11 +4,13 @@ const c = require('../controllers/auth.controller');
 const authenticate = require('../middlewares/auth.middleware');
 const validate = require('../middlewares/validation.middleware');
 const v = require('../validators');
+const clientIp = require('../utils/clientIp');
 
 // Slows password guessing: only failed attempts count.
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
+  keyGenerator: clientIp,
   skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,

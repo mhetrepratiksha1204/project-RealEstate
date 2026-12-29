@@ -68,6 +68,12 @@ test('a carelessly pasted database address still works', () => {
   assert.equal(read('mongodb://a.test:1,b.test:2/other?w=1'), 'mongodb://a.test:1,b.test:2/other?w=1');
 });
 
+test('sign-in attempts are counted per visitor, not per proxy', () => {
+  const seen = (env) => spawnSync(process.execPath, ['-p', "require('./src/utils/clientIp')({ ip: '10.0.0.1', get: (name) => ({ 'cf-connecting-ip': '203.0.113.7' })[name] })"], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, ...env } }).stdout.trim();
+  assert.equal(seen({ RENDER: 'true' }), '203.0.113.7');
+  assert.equal(seen({ RENDER: '' }), '10.0.0.1'); // elsewhere anyone could send that header
+});
+
 test('the Vercel entry point explains missing settings, and serves the API once configured', async () => {
   const { host, port } = require('mongoose').connection;
   const script = "const s = require('http').createServer(require('./api')).listen(0, async () => { const u = 'http://127.0.0.1:' + s.address().port + '/api/health'; const r = await fetch(u, { headers: { Origin: 'https://project-real-estate-bice.vercel.app' } }); console.log(r.status, r.headers.get('access-control-allow-origin'), await r.text()); process.exit(); });";

@@ -29,5 +29,7 @@ module.exports = {
   storageDir: env.STORAGE_DIR || ROOT,
   // Proxies in front of the API. Without this, every visitor behind a host's proxy shares one rate limit.
   trustProxy: Number(env.TRUST_PROXY) || 0,
+  // Render sits behind Cloudflare, whose varying proxies would otherwise be mistaken for visitors. Render sets RENDER itself.
+  clientIpHeader: env.RENDER ? 'cf-connecting-ip' : '',
   clientOrigins: (env.CLIENT_ORIGIN || 'http://localhost:4200').split(',').map((origin) => origin.trim().replace(/\/$/, '')),
 };
