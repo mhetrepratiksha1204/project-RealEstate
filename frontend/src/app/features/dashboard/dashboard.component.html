@@ -5,16 +5,16 @@
 
 <ep-state [loading]="loading" [error]="error" (retry)="load()">
   <ng-container *ngIf="data">
-    <section class="tasks" *ngIf="openTasks.length" aria-label="Needs attention">
-      <a *ngFor="let task of openTasks" [routerLink]="auth.home + '/' + task.link" [queryParams]="task.params">
-        <strong>{{ task.count }}</strong><span>{{ task.label }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-      </a>
-    </section>
-
-    <section class="stats" aria-label="Summary">
+    <section class="stats stats-band" aria-label="Summary">
       <a class="stat" *ngFor="let card of data.cards" [routerLink]="auth.home + '/' + card.link">
         <span><i class="fa-solid {{ card.icon }}" aria-hidden="true"></i>{{ card.label }}</span>
         <strong>{{ card.format === 'money' ? (card.value | money) : (card.value | number) }}</strong>
+      </a>
+    </section>
+
+    <section class="tasks" *ngIf="openTasks.length" aria-label="Needs attention">
+      <a *ngFor="let task of openTasks" [routerLink]="auth.home + '/' + task.link" [queryParams]="task.params">
+        <strong>{{ task.count }}</strong><span>{{ task.label }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
       </a>
     </section>
 

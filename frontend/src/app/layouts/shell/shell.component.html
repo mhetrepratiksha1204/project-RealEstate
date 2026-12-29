@@ -1,7 +1,7 @@
 <a class="skip-link" href="#content" (click)="content.focus(); $event.preventDefault()">Skip to content</a>
 <div class="shell" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" [routerLink]="auth.home + '/dashboard'"><img src="assets/logo.svg" alt="" width="34" height="34"><span>EstatePro</span></a>
+    <a class="brand" [routerLink]="auth.home + '/dashboard'"><img src="assets/logo.svg" alt="" width="34" height="34"><span>REAL ESTATE</span></a>
     <nav aria-label="Main">
       <ng-container *ngFor="let item of nav">
         <p class="nav-heading" *ngIf="item.heading">{{ item.heading }}</p>

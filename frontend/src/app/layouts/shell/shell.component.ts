@@ -79,6 +79,6 @@ export class ShellComponent implements OnInit, OnDestroy {
       node = node.firstChild;
     }
     this.crumbs = crumbs;
-    this.title.setTitle(`${crumbs[crumbs.length - 1]?.label ?? 'Home'} · EstatePro`);
+    this.title.setTitle(`${crumbs[crumbs.length - 1]?.label ?? 'Home'} · REAL ESTATE`);
   }
 }

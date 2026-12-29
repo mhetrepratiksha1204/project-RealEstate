@@ -9,8 +9,8 @@ import { AuthFrameComponent } from './auth-frame.component';
     SharedModule,
     RouterModule.forChild([
       { path: '', pathMatch: 'full', redirectTo: 'login' },
-      { path: 'login', component: LoginComponent, title: 'Sign in · EstatePro' },
-      { path: 'register', component: RegisterComponent, title: 'Create account · EstatePro' },
+      { path: 'login', component: LoginComponent, title: 'Sign in · REAL ESTATE' },
+      { path: 'register', component: RegisterComponent, title: 'Create account · REAL ESTATE' },
     ]),
   ],
   declarations: [AuthFrameComponent, LoginComponent, RegisterComponent],

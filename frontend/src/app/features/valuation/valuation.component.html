@@ -1,4 +1,4 @@
-<ep-page-header heading="Property valuation" description="Estimate an asking price from approved listings on EstatePro."></ep-page-header>
+<ep-page-header heading="Property valuation" description="Estimate an asking price from approved listings on REAL ESTATE."></ep-page-header>
 <div class="row">
   <div class="col-lg-4 mb-4"><form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <fieldset class="choice-row"><legend class="sr-only">Listing type</legend><label [class.selected]="form.controls.listingType.value === 'SALE'"><input type="radio" formControlName="listingType" value="SALE">Sale</label><label [class.selected]="form.controls.listingType.value === 'RENT'"><input type="radio" formControlName="listingType" value="RENT">Rent</label></fieldset>

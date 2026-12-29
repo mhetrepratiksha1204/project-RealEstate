@@ -71,7 +71,7 @@ const routes: Routes = [
     ],
   },
   { path: 'seller', component: SellerLayoutComponent, canActivate: guards, data: { role: 'SELLER' }, children: [...common, properties('My properties'), leads('Interested buyers'), rentals('Rentals'), ...upkeep, ...money, ...insight, tenants, missing] },
-  { path: '**', component: NotFoundComponent, title: 'Page not found · EstatePro' },
+  { path: '**', component: NotFoundComponent, title: 'Page not found · REAL ESTATE' },
 ];
 
 @NgModule({

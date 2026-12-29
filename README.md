@@ -1,4 +1,4 @@
-# EstatePro
+# REAL ESTATE
 
 Real estate marketplace, CRM and property management platform with four roles: Admin, Agent, Buyer and Seller.
 
@@ -36,7 +36,7 @@ Demo accounts are `admin@`, `agent@`, `seller@` and `buyer@estatepro.test`. They
 3. The lead goes to the property's agent. If there is none, it waits in the admin's unassigned list.
 4. The agent logs calls, sets reminders and handles visits. The lead's stage moves forward on its own as visits and bookings happen.
 5. The owner or an admin approves a booking. This reserves the property and sends the buyer an invoice: 1% of a sale price or two months' rent by default, and the approver can change the amount.
-6. The buyer pays the owner directly and records the payment. The owner verifies it, or rejects it with a reason. **No money moves through EstatePro; there is no payment gateway.**
+6. The buyer pays the owner directly and records the payment. The owner verifies it, or rejects it with a reason. **No money moves through REAL ESTATE; there is no payment gateway.**
 7. Once the invoice is paid, the booking can be confirmed. The property is marked sold or rented, the agent earns a commission and competing requests are rejected.
 8. For a rental, the owner then creates the agreement. Rent is invoiced monthly, the tenant can report maintenance problems, and the agreement can be renewed or ended.
 

@@ -1,5 +1,5 @@
 {
-  "name": "estatepro-e2e",
+  "name": "real-estate-e2e",
   "version": "1.0.0",
   "private": true,
   "description": "Browser tests that drive the production build against a real API and database",
@@ -10,7 +10,6 @@
     "node": ">=20.19"
   },
   "dependencies": {
-    "estatepro": "file:..",
     "playwright-core": "^1.50.0"
   }
 }

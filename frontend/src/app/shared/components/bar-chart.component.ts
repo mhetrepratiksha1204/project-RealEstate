@@ -34,17 +34,17 @@ export class BarChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   private draw(): void {
     this.chart?.destroy();
     const font = { family: 'Manrope', size: 12 };
-    const valueAxis = { beginAtZero: true, suggestedMax: this.money ? undefined : 4, grid: { color: '#E8EDF4', drawBorder: false }, ticks: { precision: 0, maxTicksLimit: 5, color: '#64748B', font, callback: (v: string | number) => this.show(Number(v)) } };
-    const nameAxis = { grid: { display: false, drawBorder: false }, ticks: { color: '#334155', font } };
+    const valueAxis = { beginAtZero: true, suggestedMax: this.money ? undefined : 4, grid: { color: '#e4dfd6', drawBorder: false }, ticks: { precision: 0, maxTicksLimit: 5, color: '#64748B', font, callback: (v: string | number) => this.show(Number(v)) } };
+    const nameAxis = { grid: { display: false, drawBorder: false }, ticks: { color: '#616871', font } };
     this.chart = new Chart(this.canvas.nativeElement, {
       type: 'bar',
-      data: { labels: this.labels, datasets: [{ label: this.caption, data: this.values, backgroundColor: '#2563EB', hoverBackgroundColor: '#172554', borderRadius: 4, maxBarThickness: this.horizontal ? 16 : 32 }] },
+      data: { labels: this.labels, datasets: [{ label: this.caption, data: this.values, backgroundColor: '#14212f', hoverBackgroundColor: '#8f6338', borderRadius: 1, maxBarThickness: this.horizontal ? 16 : 32 }] },
       options: {
         indexAxis: this.horizontal ? 'y' : 'x',
         maintainAspectRatio: false,
         animation: false,
         interaction: { mode: 'index', axis: this.horizontal ? 'y' : 'x', intersect: false },
-        plugins: { tooltip: { callbacks: { label: (item) => `${this.caption}: ${this.show(Number(item.raw))}` }, displayColors: false, backgroundColor: '#172554', padding: 10, titleFont: font, bodyFont: font } },
+        plugins: { tooltip: { callbacks: { label: (item) => `${this.caption}: ${this.show(Number(item.raw))}` }, displayColors: false, backgroundColor: '#14212f', padding: 10, titleFont: font, bodyFont: font } },
         scales: this.horizontal ? { x: valueAxis, y: nameAxis } : { x: nameAxis, y: valueAxis },
       },
     });

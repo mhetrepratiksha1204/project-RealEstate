@@ -14,6 +14,7 @@ describe('pipes', () => {
 
   it('turns codes into words', () => {
     expect(new LabelPipe().transform('SITE_VISIT')).toBe('Site visit');
+    expect(new LabelPipe().transform('UPI')).toBe('UPI');
     expect(new LabelPipe().transform(undefined)).toBe('');
   });
 

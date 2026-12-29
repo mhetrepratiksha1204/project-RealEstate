@@ -72,7 +72,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       ['Rentals', 'Active', r.rentals.active], ['Rentals', 'Ended', r.rentals.ended],
       ...(r.payments ? [...named('Invoiced by status (INR)', r.payments.invoices), ...months('Collected by month (INR)', r.payments.monthly), ...named('Collected by method (INR)', r.payments.methods)] : []),
     ];
-    downloadBlob(new Blob([toCsv(rows)], { type: 'text/csv' }), `estatepro-report-${r.from.slice(0, 10)}-to-${r.to.slice(0, 10)}.csv`);
+    downloadBlob(new Blob([toCsv(rows)], { type: 'text/csv' }), `real-estate-report-${r.from.slice(0, 10)}-to-${r.to.slice(0, 10)}.csv`);
   }
 
   private sum(list: { total: number }[] = []): number { return list.reduce((total, item) => total + item.total, 0); }

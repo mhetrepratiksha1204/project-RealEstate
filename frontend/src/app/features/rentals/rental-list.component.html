@@ -1,4 +1,4 @@
-<ep-page-header [heading]="title" [description]="isBuyer ? 'Homes you rent through EstatePro.' : 'Rent, occupancy and agreements across your units.'"></ep-page-header>
+<ep-page-header [heading]="title" [description]="isBuyer ? 'Homes you rent through REAL ESTATE.' : 'Rent, occupancy and agreements across your units.'"></ep-page-header>
 
 <section class="tasks" *ngIf="awaiting.length" aria-label="Agreements to create">
   <a *ngFor="let b of awaiting" [routerLink]="auth.home + '/rentals/new'" [queryParams]="{ booking: b.id }"><i class="fa-solid fa-key" aria-hidden="true"></i><span>Create the agreement for {{ b.property.title }}, booked by {{ b.buyer.name }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>

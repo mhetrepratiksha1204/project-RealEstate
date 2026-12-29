@@ -34,7 +34,7 @@ async function start() {
   await ensureRoles();
   stopGracefully(await listen());
   startJobs();
-  console.log(`EstatePro API listening on http://localhost:${env.port}`);
+  console.log(`REAL ESTATE API listening on http://localhost:${env.port}`);
 }
 
 start().catch((err) => {

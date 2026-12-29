@@ -14,10 +14,11 @@ export class MoneyPipe implements PipeTransform {
   }
 }
 
-/** SITE_VISIT -> Site visit */
+/** SITE_VISIT -> Site visit. UPI is an abbreviation, so it stays in capitals. */
 @Pipe({ name: 'label' })
 export class LabelPipe implements PipeTransform {
   transform(value: string | null | undefined): string {
+    if (value === 'UPI') return value;
     const text = (value ?? '').replace(/_/g, ' ').toLowerCase();
     return text.charAt(0).toUpperCase() + text.slice(1);
   }

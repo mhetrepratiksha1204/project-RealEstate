@@ -7,7 +7,7 @@ import { LabelPipe } from '../../shared/pipes';
 const COPY: Record<RoleKey, { description: string; listings: string }> = {
   ADMIN: { description: 'Listings, leads and bookings across the platform.', listings: 'Waiting for your approval' },
   AGENT: { description: 'Your leads, visits and follow-ups.', listings: '' },
-  BUYER: { description: 'Your search, visits and booking requests.', listings: 'New on EstatePro' },
+  BUYER: { description: 'Your search, visits and booking requests.', listings: 'New on REAL ESTATE' },
   SELLER: { description: 'How your listings are doing.', listings: 'Your latest listings' },
 };
 

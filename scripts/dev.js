@@ -24,7 +24,7 @@ async function main() {
     stopped.catch((err) => { console.error(err.message); process.exitCode = 1; });
     await Promise.race([waitFor(part.port), stopped]);
   }
-  console.log('\nEstatePro is ready: http://localhost:4200   (Ctrl+C stops it)\n');
+  console.log('\nREAL ESTATE is ready: http://localhost:4200   (Ctrl+C stops it)\n');
 }
 
 main().catch((err) => {

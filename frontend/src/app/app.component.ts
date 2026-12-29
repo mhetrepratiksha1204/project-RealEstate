@@ -8,7 +8,7 @@ import { ApiService } from './core/services/api.service';
   template: `
     <div class="boot" *ngIf="starting$ | async">
       <img src="assets/logo.svg" alt="" width="52" height="52">
-      <p class="sr-only" role="status">Loading EstatePro</p>
+      <p class="sr-only" role="status">Loading REAL ESTATE</p>
       <ep-wait-hint [waiting]="true"></ep-wait-hint>
     </div>
     <router-outlet></router-outlet>
