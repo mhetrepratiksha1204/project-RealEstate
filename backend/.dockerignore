@@ -1,0 +1,5 @@
+# Only these go to the image, so .env, uploads and the local database never can.
+*
+!package.json
+!package-lock.json
+!src

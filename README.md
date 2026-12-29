@@ -80,6 +80,8 @@ The web app and the API are two Vercel projects made from this repository.
 3. **Demo data:** from your own computer, run `npm run seed` in `backend` with `MONGODB_URI` and `SEED_PASSWORD` set for the hosted database.
 4. **Web app project:** Root Directory `frontend`. The API's address is set in `frontend/src/environments/environment.prod.ts` and `frontend/vercel.json`. If the web app's own address changes, set `CLIENT_ORIGIN` in the API project.
 
+**API in Docker instead of Vercel:** `backend/Dockerfile` builds the API, and `render.yaml` deploys it on Render (New > Blueprint > this repository; Render asks for `MONGODB_URI` and generates `JWT_SECRET`). Then put the Render address in `frontend/src/environments/environment.prod.ts` and in both places in `frontend/vercel.json`.
+
 Uploaded files are stored in MongoDB; the server's disk is only a cache. Vercel accepts requests up to 4.5 MB, so files are limited to 4 MB.
 
 Stock photos in `backend/scripts/seed-images` come from Unsplash.

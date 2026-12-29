@@ -1,0 +1,25 @@
+# Render Blueprint for the API, built from backend/Dockerfile.
+# In Render: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: project-realestate-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: REPORT_TIMEZONE
+        value: Asia/Kolkata
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        value: https://project-real-estate-bice.vercel.app
+      - key: MONGODB_URI
+        sync: false # Render asks for this; never commit it
